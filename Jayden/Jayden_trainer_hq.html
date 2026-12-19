@@ -1,2767 +1,731 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <!-- iOS 9.3.5 Full-Screen Home Screen App Meta Tags -->
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Trainer HQ">
-  <meta name="format-detection" content="telephone=no">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Trainer HQ — Pokémon Kids Dashboard</title>
-
-  <style>
-    /* =====================================================================
-       RESET & BASE STYLES (iOS 9.3.5 Safari / WebKit Optimized)
-       ===================================================================== */
-    * {
-      -webkit-box-sizing: border-box;
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
-      margin: 0;
-      padding: 0;
-    }
-
-    html, body {
-      width: 100%;
-      height: 100%;
-      background-color: #121826;
-      color: #F8FAFC;
-      font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
-      overflow: hidden;
-      -webkit-user-select: none;
-      user-select: none;
-    }
-
-    /* Main Container sized cleanly for 1024x768 landscape */
-    .app-shell {
-      width: 100%;
-      height: 100%;
-      padding: 20px 14px 12px 14px; /* Extra top padding for translucent status bar */
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-box-orient: vertical;
-      -webkit-box-direction: normal;
-      -webkit-flex-direction: column;
-      flex-direction: column;
-      background-color: #121826;
-    }
-
-    /* =====================================================================
-       TOP HEADER BAR (Trainer Profile, XP/Rank, Live Clock & Date)
-       ===================================================================== */
-    .top-bar {
-      height: 82px;
-      margin-bottom: 12px;
-      background-color: #1E293B;
-      border: 2px solid #334155;
-      border-radius: 16px;
-      padding: 8px 16px;
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-box-align: center;
-      -webkit-align-items: center;
-      align-items: center;
-      -webkit-box-pack: justify;
-      -webkit-justify-content: space-between;
-      justify-content: space-between;
-      position: relative;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-    }
-
-    /* Pokédex top accent stripe */
-    .top-bar-stripe {
-      position: absolute;
-      top: 0;
-      left: 24px;
-      right: 24px;
-      height: 4px;
-      background-color: #EF4444;
-      border-bottom-left-radius: 4px;
-      border-bottom-right-radius: 4px;
-    }
-
-    .trainer-section {
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-box-align: center;
-      -webkit-align-items: center;
-      align-items: center;
-    }
-
-    .badge-emblem {
-      width: 54px;
-      height: 54px;
-      border-radius: 27px;
-      background-color: #0F172A;
-      border: 3px solid #FACC15;
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-box-align: center;
-      -webkit-align-items: center;
-      align-items: center;
-      -webkit-box-pack: center;
-      -webkit-justify-content: center;
-      justify-content: center;
-      margin-right: 12px;
-      -webkit-transition: -webkit-transform 0.25s ease;
-      transition: transform 0.25s ease;
-    }
-
-    .badge-emblem:active {
-      -webkit-transform: scale(0.92);
-      transform: scale(0.92);
-    }
-
-    .trainer-info {
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-box-orient: vertical;
-      -webkit-box-direction: normal;
-      -webkit-flex-direction: column;
-      flex-direction: column;
-    }
-
-    .trainer-name-row {
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-box-align: center;
-      -webkit-align-items: center;
-      align-items: center;
-    }
-
-    .trainer-name {
-      font-size: 20px;
-      font-weight: 800;
-      color: #FFFFFF;
-      letter-spacing: 0.3px;
-    }
-
-    .edit-pill {
-      margin-left: 8px;
-      font-size: 11px;
-      font-weight: 700;
-      color: #94A3B8;
-      background-color: #0F172A;
-      border: 1px solid #334155;
-      padding: 2px 8px;
-      border-radius: 10px;
-    }
-
-    .rank-row {
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-box-align: center;
-      -webkit-align-items: center;
-      align-items: center;
-      margin-top: 4px;
-    }
-
-    .rank-label {
-      font-size: 13px;
-      font-weight: 700;
-      color: #FACC15;
-      margin-right: 10px;
-    }
-
-    .xp-track {
-      width: 130px;
-      height: 10px;
-      background-color: #0F172A;
-      border-radius: 5px;
-      border: 1px solid #334155;
-      overflow: hidden;
-    }
-
-    .xp-fill {
-      height: 100%;
-      width: 20%;
-      background-color: #38BDF8;
-      border-radius: 5px;
-      -webkit-transition: width 0.35s ease;
-      transition: width 0.35s ease;
-    }
-
-    /* Center Star Bank Pill */
-    .star-bank {
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-box-align: center;
-      -webkit-align-items: center;
-      align-items: center;
-      background-color: #0F172A;
-      border: 2px solid #FACC15;
-      border-radius: 14px;
-      padding: 6px 14px;
-      cursor: pointer;
-    }
-
-    .star-bank:active {
-      -webkit-transform: scale(0.96);
-      transform: scale(0.96);
-    }
-
-    .star-count-wrap {
-      margin-left: 8px;
-      text-align: left;
-    }
-
-    .star-count {
-      font-size: 21px;
-      font-weight: 900;
-      color: #FACC15;
-      line-height: 1.1;
-    }
-
-    .star-sub {
-      font-size: 10px;
-      font-weight: 700;
-      color: #CBD5E1;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    /* Right Clock & Settings */
-    .clock-section {
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-box-align: center;
-      -webkit-align-items: center;
-      align-items: center;
-    }
-
-    .clock-display {
-      text-align: right;
-      margin-right: 12px;
-      cursor: pointer;
-    }
-
-    .clock-time {
-      font-size: 28px;
-      font-weight: 900;
-      color: #FFFFFF;
-      letter-spacing: 0.5px;
-      line-height: 1.05;
-    }
-
-    .clock-ampm {
-      font-size: 14px;
-      font-weight: 800;
-      color: #EF4444;
-      margin-left: 3px;
-    }
-
-    .clock-date {
-      font-size: 13px;
-      font-weight: 700;
-      color: #94A3B8;
-      margin-top: 2px;
-    }
-
-    .icon-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background-color: #0F172A;
-      border: 1px solid #334155;
-      color: #CBD5E1;
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-box-align: center;
-      -webkit-align-items: center;
-      align-items: center;
-      -webkit-box-pack: center;
-      -webkit-justify-content: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    .icon-btn:active {
-      background-color: #334155;
-    }
-
-    /* =====================================================================
-       MAIN 2-COLUMN WORKSPACE (Left: Academic Quests | Right: Calendar & Timer)
-       ===================================================================== */
-    .workspace {
-      -webkit-box-flex: 1;
-      -webkit-flex: 1;
-      flex: 1;
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      min-height: 0; /* Important for flex child sizing */
-    }
-
-    .col-left {
-      width: 54%;
-      padding-right: 8px;
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-box-orient: vertical;
-      -webkit-box-direction: normal;
-      -webkit-flex-direction: column;
-      flex-direction: column;
-    }
-
-    .col-right {
-      width: 46%;
-      padding-left: 8px;
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-box-orient: vertical;
-      -webkit-box-direction: normal;
-      -webkit-flex-direction: column;
-      flex-direction: column;
-    }
-
-    /* Card Containers */
-    .panel {
-      background-color: #1E293B;
-      border: 2px solid #334155;
-      border-radius: 16px;
-      padding: 14px;
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-box-orient: vertical;
-      -webkit-box-direction: normal;
-      -webkit-flex-direction: column;
-      flex-direction: column;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.28);
-    }
-
-    .panel-full {
-      -webkit-box-flex: 1;
-      -webkit-flex: 1;
-      flex: 1;
-      min-height: 0;
-    }
-
-    .panel-calendar {
-      -webkit-box-flex: 1;
-      -webkit-flex: 1;
-      flex: 1;
-      margin-bottom: 12px;
-      min-height: 0;
-    }
-
-    .panel-timer {
-      height: 176px;
-    }
-
-    .panel-header {
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-box-align: center;
-      -webkit-align-items: center;
-      align-items: center;
-      -webkit-box-pack: justify;
-      -webkit-justify-content: space-between;
-      justify-content: space-between;
-      margin-bottom: 10px;
-    }
-
-    .panel-title-wrap {
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-box-align: center;
-      -webkit-align-items: center;
-      align-items: center;
-    }
-
-    .panel-title {
-      font-size: 18px;
-      font-weight: 800;
-      color: #FFFFFF;
-      margin-left: 8px;
-    }
-
-    .panel-actions {
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-box-align: center;
-      -webkit-align-items: center;
-      align-items: center;
-    }
-
-    /* Buttons */
-    .btn {
-      height: 44px;
-      padding: 0 12px;
-      border-radius: 11px;
-      font-size: 13px;
-      font-weight: 800;
-      border: none;
-      cursor: pointer;
-      display: -webkit-inline-box;
-      display: -webkit-inline-flex;
-      display: inline-flex;
-      -webkit-box-align: center;
-      -webkit-align-items: center;
-      align-items: center;
-      -webkit-box-pack: center;
-      -webkit-justify-content: center;
-      justify-content: center;
-      -webkit-transition: -webkit-transform 0.12s ease;
-      transition: transform 0.12s ease;
-    }
-
-    .btn:active {
-      -webkit-transform: scale(0.95);
-      transform: scale(0.95);
-    }
-
-    .btn-red {
-      background-color: #EF4444;
-      color: #FFFFFF;
-      border-bottom: 3px solid #B91C1C;
-    }
-
-    .btn-blue {
-      background-color: #3B82F6;
-      color: #FFFFFF;
-      border-bottom: 3px solid #1D4ED8;
-    }
-
-    .btn-gold {
-      background-color: #FACC15;
-      color: #0F172A;
-      border-bottom: 3px solid #CA8A04;
-    }
-
-    .btn-green {
-      background-color: #22C55E;
-      color: #0F172A;
-      border-bottom: 3px solid #15803D;
-    }
-
-    .btn-ghost {
-      background-color: #0F172A;
-      color: #CBD5E1;
-      border: 1px solid #334155;
-    }
-
-    .ml-6 { margin-left: 6px; }
-    .ml-8 { margin-left: 8px; }
-
-    /* Daily Progress Bar */
-    .quest-progress-box {
-      background-color: #0F172A;
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 8px 12px;
-      margin-bottom: 10px;
-    }
-
-    .progress-meta {
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-box-pack: justify;
-      -webkit-justify-content: space-between;
-      justify-content: space-between;
-      font-size: 12px;
-      font-weight: 700;
-      color: #CBD5E1;
-      margin-bottom: 6px;
-    }
-
-    .progress-bar-bg {
-      height: 12px;
-      background-color: #1E293B;
-      border-radius: 6px;
-      overflow: hidden;
-    }
-
-    .progress-bar-fill {
-      height: 100%;
-      width: 0%;
-      background-color: #22C55E;
-      border-radius: 6px;
-      -webkit-transition: width 0.3s ease;
-      transition: width 0.3s ease;
-    }
-
-    /* Scrollable List Area (Touch-friendly) */
-    .scroll-list {
-      -webkit-box-flex: 1;
-      -webkit-flex: 1;
-      flex: 1;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      padding-right: 2px;
-    }
-
-    /* Quest Item Card */
-    .quest-item {
-      min-height: 58px;
-      background-color: #0F172A;
-      border: 2px solid #334155;
-      border-radius: 13px;
-      padding: 8px 12px;
-      margin-bottom: 8px;
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-box-align: center;
-      -webkit-align-items: center;
-      align-items: center;
-      -webkit-box-pack: justify;
-      -webkit-justify-content: space-between;
-      justify-content: space-between;
-      cursor: pointer;
-      -webkit-transition: background-color 0.2s ease, border-color 0.2s ease;
-      transition: background-color 0.2s ease, border-color 0.2s ease;
-    }
-
-    .quest-item.completed {
-      background-color: #142823;
-      border-color: #22C55E;
-    }
-
-    .quest-left {
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-box-align: center;
-      -webkit-align-items: center;
-      align-items: center;
-      -webkit-box-flex: 1;
-      -webkit-flex: 1;
-      flex: 1;
-      min-width: 0;
-    }
-
-    .pokeball-check {
-      width: 34px;
-      height: 34px;
-      margin-right: 12px;
-      -webkit-flex-shrink: 0;
-      flex-shrink: 0;
-      -webkit-transition: -webkit-transform 0.35s ease;
-      transition: transform 0.35s ease;
-    }
-
-    /* Capture wiggle animation on complete */
-    .quest-item.just-captured .pokeball-check {
-      -webkit-animation: captureWiggle 0.55s ease;
-      animation: captureWiggle 0.55s ease;
-    }
-
-    @-webkit-keyframes captureWiggle {
-      0%   { -webkit-transform: scale(1) rotate(0deg); }
-      25%  { -webkit-transform: scale(1.25) rotate(-18deg); }
-      50%  { -webkit-transform: scale(1.25) rotate(18deg); }
-      75%  { -webkit-transform: scale(1.15) rotate(-10deg); }
-      100% { -webkit-transform: scale(1) rotate(0deg); }
-    }
-
-    @keyframes captureWiggle {
-      0%   { transform: scale(1) rotate(0deg); }
-      25%  { transform: scale(1.25) rotate(-18deg); }
-      50%  { transform: scale(1.25) rotate(18deg); }
-      75%  { transform: scale(1.15) rotate(-10deg); }
-      100% { transform: scale(1) rotate(0deg); }
-    }
-
-    .quest-text-wrap {
-      -webkit-box-flex: 1;
-      -webkit-flex: 1;
-      flex: 1;
-      min-width: 0;
-    }
-
-    .quest-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: #F8FAFC;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .quest-item.completed .quest-title {
-      text-decoration: line-through;
-      color: #94A3B8;
-    }
-
-    .quest-sub {
-      font-size: 11px;
-      font-weight: 600;
-      color: #38BDF8;
-      margin-top: 2px;
-    }
-
-    .quest-right {
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-box-align: center;
-      -webkit-align-items: center;
-      align-items: center;
-      margin-left: 8px;
-    }
-
-    .star-badge {
-      background-color: #1E293B;
-      border: 1px solid #FACC15;
-      color: #FACC15;
-      font-size: 12px;
-      font-weight: 800;
-      padding: 4px 8px;
-      border-radius: 8px;
-      white-space: nowrap;
-    }
-
-    .quest-item.completed .star-badge {
-      background-color: #22C55E;
-      border-color: #22C55E;
-      color: #0F172A;
-    }
-
-    .delete-mini {
-      width: 34px;
-      height: 34px;
-      margin-left: 6px;
-      border-radius: 8px;
-      background-color: transparent;
-      border: 1px solid transparent;
-      color: #64748B;
-      font-size: 16px;
-      font-weight: 800;
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-box-align: center;
-      -webkit-align-items: center;
-      align-items: center;
-      -webkit-box-pack: center;
-      -webkit-justify-content: center;
-      justify-content: center;
-    }
-
-    /* Reward Goal Banner at bottom of Quest Panel */
-    .reward-footer {
-      margin-top: 8px;
-      background-color: #0F172A;
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 8px 12px;
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-box-align: center;
-      -webkit-align-items: center;
-      align-items: center;
-      -webkit-box-pack: justify;
-      -webkit-justify-content: space-between;
-      justify-content: space-between;
-      cursor: pointer;
-    }
-
-    .reward-goal-info {
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-box-align: center;
-      -webkit-align-items: center;
-      align-items: center;
-    }
-
-    .reward-goal-text {
-      margin-left: 8px;
-    }
-
-    .reward-goal-title {
-      font-size: 13px;
-      font-weight: 800;
-      color: #FACC15;
-    }
-
-    .reward-goal-sub {
-      font-size: 11px;
-      color: #94A3B8;
-      font-weight: 600;
-    }
-
-    /* =====================================================================
-       RIGHT TOP: FAMILY CALENDAR & WEEKLY SCHEDULE
-       ===================================================================== */
-    .week-strip {
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-box-pack: justify;
-      -webkit-justify-content: space-between;
-      justify-content: space-between;
-      margin-bottom: 10px;
-    }
-
-    .day-chip {
-      width: 13.2%;
-      height: 52px;
-      background-color: #0F172A;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-box-orient: vertical;
-      -webkit-box-direction: normal;
-      -webkit-flex-direction: column;
-      flex-direction: column;
-      -webkit-box-align: center;
-      -webkit-align-items: center;
-      align-items: center;
-      -webkit-box-pack: center;
-      -webkit-justify-content: center;
-      justify-content: center;
-      position: relative;
-    }
-
-    .day-chip.today {
-      background-color: #EF4444;
-      border-color: #FCA5A5;
-    }
-
-    .day-name {
-      font-size: 10px;
-      font-weight: 800;
-      color: #94A3B8;
-      text-transform: uppercase;
-    }
-
-    .day-chip.today .day-name {
-      color: #FEE2E2;
-    }
-
-    .day-num {
-      font-size: 15px;
-      font-weight: 900;
-      color: #FFFFFF;
-      margin-top: 1px;
-    }
-
-    .day-dot {
-      width: 5px;
-      height: 5px;
-      border-radius: 3px;
-      background-color: #FACC15;
-      margin-top: 2px;
-    }
-
-    .day-chip.today .day-dot {
-      background-color: #FFFFFF;
-    }
-
-    /* Monthly Calendar Grid View */
-    .cal-view-switch {
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      background-color: #0F172A;
-      border: 1px solid #334155;
-      border-radius: 9px;
-      padding: 2px;
-      margin-right: 6px;
-    }
-
-    .cal-tab {
-      height: 36px;
-      padding: 0 9px;
-      border-radius: 7px;
-      border: none;
-      background-color: transparent;
-      color: #94A3B8;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .cal-tab.active {
-      background-color: #38BDF8;
-      color: #0F172A;
-    }
-
-    .month-nav {
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-box-align: center;
-      -webkit-align-items: center;
-      align-items: center;
-      -webkit-box-pack: justify;
-      -webkit-justify-content: space-between;
-      justify-content: space-between;
-      margin-bottom: 6px;
-      background-color: #0F172A;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 4px 8px;
-    }
-
-    .month-label {
-      font-size: 14px;
-      font-weight: 800;
-      color: #FFFFFF;
-    }
-
-    .month-nav-btns {
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-    }
-
-    .mini-nav-btn {
-      height: 30px;
-      padding: 0 9px;
-      border-radius: 7px;
-      background-color: #1E293B;
-      border: 1px solid #334155;
-      color: #CBD5E1;
-      font-size: 12px;
-      font-weight: 800;
-      margin-left: 4px;
-      cursor: pointer;
-    }
-
-    .month-weekdays {
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      margin-bottom: 3px;
-    }
-
-    .month-wd {
-      width: 14.28%;
-      text-align: center;
-      font-size: 10px;
-      font-weight: 800;
-      color: #94A3B8;
-      text-transform: uppercase;
-    }
-
-    .month-grid {
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-flex-wrap: wrap;
-      flex-wrap: wrap;
-      border-top: 1px solid #334155;
-      border-left: 1px solid #334155;
-      border-radius: 8px;
-      overflow: hidden;
-      margin-bottom: 6px;
-    }
-
-    .month-cell {
-      width: 14.285%;
-      height: 38px;
-      background-color: #0F172A;
-      border-right: 1px solid #334155;
-      border-bottom: 1px solid #334155;
-      padding: 2px 3px;
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-box-orient: vertical;
-      -webkit-box-direction: normal;
-      -webkit-flex-direction: column;
-      flex-direction: column;
-      -webkit-box-align: center;
-      -webkit-align-items: center;
-      align-items: center;
-      -webkit-box-pack: justify;
-      -webkit-justify-content: space-between;
-      justify-content: space-between;
-      cursor: pointer;
-    }
-
-    .month-cell.other-month {
-      background-color: #0B101D;
-      opacity: 0.45;
-    }
-
-    .month-cell.selected {
-      background-color: #1E3A5F;
-      box-shadow: inset 0 0 0 2px #38BDF8;
-    }
-
-    .month-cell.today .m-day-num {
-      background-color: #EF4444;
-      color: #FFFFFF;
-      border-radius: 8px;
-      padding: 0 5px;
-    }
-
-    .m-day-num {
-      font-size: 11px;
-      font-weight: 800;
-      color: #E2E8F0;
-      line-height: 15px;
-    }
-
-    .m-dots {
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-box-pack: center;
-      -webkit-justify-content: center;
-      justify-content: center;
-      height: 7px;
-    }
-
-    .m-dot {
-      width: 5px;
-      height: 5px;
-      border-radius: 3px;
-      margin: 0 1px;
-      background-color: #38BDF8;
-    }
-
-    .m-dot.family  { background-color: #FACC15; }
-    .m-dot.school  { background-color: #38BDF8; }
-    .m-dot.fun     { background-color: #22C55E; }
-    .m-dot.special { background-color: #EF4444; }
-
-    /* Recurrence Weekday Checkboxes */
-    .weekday-picker {
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-box-pack: justify;
-      -webkit-justify-content: space-between;
-      justify-content: space-between;
-      margin-top: 6px;
-    }
-
-    .wd-toggle {
-      width: 13.2%;
-      height: 38px;
-      border-radius: 9px;
-      background-color: #0F172A;
-      border: 2px solid #334155;
-      color: #94A3B8;
-      font-size: 12px;
-      font-weight: 800;
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-box-align: center;
-      -webkit-align-items: center;
-      align-items: center;
-      -webkit-box-pack: center;
-      -webkit-justify-content: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-
-    .wd-toggle.checked {
-      background-color: #38BDF8;
-      border-color: #7DD3FC;
-      color: #0F172A;
-    }
-
-    .repeat-pill {
-      display: inline-block;
-      font-size: 10px;
-      font-weight: 800;
-      color: #38BDF8;
-      background-color: #1E293B;
-      border: 1px solid #334155;
-      border-radius: 6px;
-      padding: 1px 5px;
-      margin-left: 5px;
-    }
-
-    .save-status-pill {
-      font-size: 11px;
-      font-weight: 700;
-      color: #22C55E;
-      margin-left: 8px;
-    }
-
-    .backup-box {
-      width: 100%;
-      height: 76px;
-      background-color: #0F172A;
-      border: 2px solid #334155;
-      border-radius: 10px;
-      padding: 8px;
-      color: #38BDF8;
-      font-family: Menlo, Monaco, monospace;
-      font-size: 11px;
-      resize: none;
-      -webkit-user-select: text;
-      user-select: text;
-    }
-
-    .event-item {
-      min-height: 50px;
-      background-color: #0F172A;
-      border: 1px solid #334155;
-      border-left: 4px solid #38BDF8;
-      border-radius: 11px;
-      padding: 7px 10px;
-      margin-bottom: 7px;
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-box-align: center;
-      -webkit-align-items: center;
-      align-items: center;
-      -webkit-box-pack: justify;
-      -webkit-justify-content: space-between;
-      justify-content: space-between;
-    }
-
-    .event-item.cat-family { border-left-color: #FACC15; }
-    .event-item.cat-school { border-left-color: #38BDF8; }
-    .event-item.cat-fun    { border-left-color: #22C55E; }
-    .event-item.cat-special{ border-left-color: #EF4444; }
-
-    .event-main {
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-box-align: center;
-      -webkit-align-items: center;
-      align-items: center;
-      -webkit-box-flex: 1;
-      -webkit-flex: 1;
-      flex: 1;
-      min-width: 0;
-    }
-
-    .event-badge {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      background-color: #1E293B;
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-box-align: center;
-      -webkit-align-items: center;
-      align-items: center;
-      -webkit-box-pack: center;
-      -webkit-justify-content: center;
-      justify-content: center;
-      margin-right: 10px;
-      -webkit-flex-shrink: 0;
-      flex-shrink: 0;
-    }
-
-    .event-info {
-      min-width: 0;
-      -webkit-box-flex: 1;
-      -webkit-flex: 1;
-      flex: 1;
-    }
-
-    .event-title {
-      font-size: 14px;
-      font-weight: 700;
-      color: #F8FAFC;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .event-when {
-      font-size: 11px;
-      font-weight: 700;
-      color: #94A3B8;
-      margin-top: 1px;
-    }
-
-    /* =====================================================================
-       RIGHT BOTTOM: BATTLE FOCUS TIMER (Reading / Math Countdown)
-       ===================================================================== */
-    .timer-body {
-      -webkit-box-flex: 1;
-      -webkit-flex: 1;
-      flex: 1;
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-box-align: center;
-      -webkit-align-items: center;
-      align-items: center;
-      -webkit-box-pack: justify;
-      -webkit-justify-content: space-between;
-      justify-content: space-between;
-      background-color: #0F172A;
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 10px 14px;
-    }
-
-    .timer-readout-wrap {
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-box-orient: vertical;
-      -webkit-box-direction: normal;
-      -webkit-flex-direction: column;
-      flex-direction: column;
-    }
-
-    .timer-clock {
-      font-size: 40px;
-      font-weight: 900;
-      color: #38BDF8;
-      letter-spacing: 1px;
-      line-height: 1;
-    }
-
-    .timer-clock.running {
-      color: #FACC15;
-    }
-
-    .timer-status {
-      font-size: 12px;
-      font-weight: 700;
-      color: #94A3B8;
-      margin-top: 4px;
-    }
-
-    .timer-controls {
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-box-orient: vertical;
-      -webkit-box-direction: normal;
-      -webkit-flex-direction: column;
-      flex-direction: column;
-      -webkit-box-align: end;
-      -webkit-align-items: flex-end;
-      align-items: flex-end;
-    }
-
-    .preset-row {
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      margin-bottom: 8px;
-    }
-
-    .preset-btn {
-      height: 36px;
-      padding: 0 10px;
-      border-radius: 8px;
-      background-color: #1E293B;
-      border: 1px solid #334155;
-      color: #CBD5E1;
-      font-size: 12px;
-      font-weight: 800;
-      margin-left: 5px;
-      cursor: pointer;
-    }
-
-    .preset-btn.active {
-      background-color: #38BDF8;
-      color: #0F172A;
-      border-color: #38BDF8;
-    }
-
-    .action-row {
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-    }
-
-    /* =====================================================================
-       MODALS & TOAST BANNER (No alert() or confirm() used)
-       ===================================================================== */
-    .modal-backdrop {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background-color: rgba(8, 12, 20, 0.82);
-      display: none;
-      -webkit-box-align: center;
-      -webkit-align-items: center;
-      align-items: center;
-      -webkit-box-pack: center;
-      -webkit-justify-content: center;
-      justify-content: center;
-      z-index: 100;
-      padding: 20px;
-    }
-
-    .modal-backdrop.open {
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-    }
-
-    .modal-card {
-      width: 480px;
-      max-width: 95%;
-      background-color: #1E293B;
-      border: 2px solid #475569;
-      border-radius: 18px;
-      padding: 18px;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
-    }
-
-    .modal-header {
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-box-align: center;
-      -webkit-align-items: center;
-      align-items: center;
-      -webkit-box-pack: justify;
-      -webkit-justify-content: space-between;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
-
-    .modal-title {
-      font-size: 19px;
-      font-weight: 800;
-      color: #FFFFFF;
-    }
-
-    .form-group {
-      margin-bottom: 12px;
-    }
-
-    .form-label {
-      display: block;
-      font-size: 12px;
-      font-weight: 700;
-      color: #CBD5E1;
-      margin-bottom: 5px;
-      text-transform: uppercase;
-    }
-
-    .form-input, .form-select {
-      width: 100%;
-      height: 44px;
-      background-color: #0F172A;
-      border: 2px solid #334155;
-      border-radius: 10px;
-      padding: 0 12px;
-      font-size: 15px;
-      font-weight: 600;
-      color: #FFFFFF;
-      -webkit-appearance: none;
-    }
-
-    .form-input:focus, .form-select:focus {
-      outline: none;
-      border-color: #38BDF8;
-    }
-
-    .modal-footer {
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-box-pack: end;
-      -webkit-justify-content: flex-end;
-      justify-content: flex-end;
-      margin-top: 16px;
-    }
-
-    /* Reward Shop List inside Modal */
-    .reward-row {
-      background-color: #0F172A;
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-      display: -webkit-box;
-      display: -webkit-flex;
-      display: flex;
-      -webkit-box-align: center;
-      -webkit-align-items: center;
-      align-items: center;
-      -webkit-box-pack: justify;
-      -webkit-justify-content: space-between;
-      justify-content: space-between;
-    }
-
-    .reward-name {
-      font-size: 15px;
-      font-weight: 700;
-      color: #FFFFFF;
-    }
-
-    .reward-cost {
-      font-size: 12px;
-      font-weight: 800;
-      color: #FACC15;
-      margin-top: 2px;
-    }
-
-    /* Toast Notification Banner */
-    .toast {
-      position: fixed;
-      bottom: 18px;
-      left: 50%;
-      width: 420px;
-      margin-left: -210px;
-      background-color: #FACC15;
-      color: #0F172A;
-      font-size: 15px;
-      font-weight: 800;
-      text-align: center;
-      padding: 12px 16px;
-      border-radius: 14px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
-      z-index: 200;
-      opacity: 0;
-      pointer-events: none;
-      -webkit-transition: opacity 0.25s ease;
-      transition: opacity 0.25s ease;
-    }
-
-    .toast.show {
-      opacity: 1;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Trainer HQ">
+<title>Trainer HQ — Kid's Adventure Dashboard</title>
+<style>
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    background-color: #131d36;
+    color: #1e293b;
+  }
+  body {
+    padding: 10px;
+  }
+  .app-shell {
+    max-width: 1024px;
+    min-height: 720px;
+    margin: 0 auto;
+    background-color: #f1f5f9;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    border: 3px solid #3b4cca;
+  }
+
+  /* HEADER */
+  .top-bar {
+    background-color: #cc0000;
+    background-image: linear-gradient(180deg, #e60000 0%, #b30000 100%);
+    color: #ffffff;
+    padding: 12px 18px;
+    border-bottom: 4px solid #1e293b;
+    overflow: hidden;
+  }
+  .top-left {
+    float: left;
+  }
+  .top-right {
+    float: right;
+    text-align: right;
+  }
+  .clearfix:after {
+    content: "";
+    display: table;
+    clear: both;
+  }
+  .pokeball-badge {
+    display: inline-block;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #ffffff 0%, #ffffff 46%, #1e293b 46%, #1e293b 54%, #ffde00 54%, #ffde00 100%);
+    border: 3px solid #1e293b;
+    vertical-align: middle;
+    margin-right: 8px;
+  }
+  .app-title {
+    display: inline-block;
+    vertical-align: middle;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-shadow: 1px 2px 0 rgba(0,0,0,0.25);
+  }
+  .trainer-rank-pill {
+    display: inline-block;
+    vertical-align: middle;
+    margin-left: 10px;
+    background-color: #ffde00;
+    color: #1e293b;
+    font-weight: 800;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    border: 2px solid #1e293b;
+  }
+  .save-status {
+    display: inline-block;
+    vertical-align: middle;
+    margin-left: 8px;
+    background-color: rgba(0,0,0,0.28);
+    color: #a7f3d0;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 10px;
+  }
+  .clock-time {
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  .clock-date {
+    font-size: 12px;
+    opacity: 0.92;
+    margin-top: 2px;
+  }
+
+  /* SUB-TOOLBAR */
+  .sub-bar {
+    background-color: #1e293b;
+    color: #ffffff;
+    padding: 8px 18px;
+    font-size: 13px;
+  }
+  .sub-left {
+    float: left;
+  }
+  .sub-right {
+    float: right;
+  }
+  .stat-chip {
+    display: inline-block;
+    background-color: #334155;
+    padding: 4px 10px;
+    border-radius: 8px;
+    margin-right: 8px;
+    font-weight: 700;
+  }
+  .stat-chip strong {
+    color: #ffde00;
+  }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-block;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    vertical-align: middle;
+  }
+  .btn:active {
+    opacity: 0.8;
+  }
+  .btn-yellow {
+    background-color: #ffde00;
+    color: #1e293b;
+    border: 1px solid #b39b00;
+  }
+  .btn-blue {
+    background-color: #3b4cca;
+    color: #ffffff;
+  }
+  .btn-green {
+    background-color: #10b981;
+    color: #ffffff;
+  }
+  .btn-slate {
+    background-color: #475569;
+    color: #ffffff;
+  }
+  .btn-red {
+    background-color: #ef4444;
+    color: #ffffff;
+  }
+  .btn-light {
+    background-color: #e2e8f0;
+    color: #1e293b;
+  }
+  .btn-sm {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+
+  /* MAIN 2-COLUMN LAYOUT (Table-cell fallback safe for iOS 9 + PC) */
+  .main-table {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+    padding: 12px;
+  }
+  .col-left {
+    display: table-cell;
+    width: 52%;
+    vertical-align: top;
+    padding-right: 8px;
+  }
+  .col-right {
+    display: table-cell;
+    width: 48%;
+    vertical-align: top;
+    padding-left: 8px;
+  }
+
+  /* CARDS */
+  .card {
+    background-color: #ffffff;
+    border-radius: 12px;
+    border: 2px solid #cbd5e1;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .card-header {
+    background-color: #f8fafc;
+    padding: 10px 14px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+  .card-title {
+    float: left;
+    font-size: 15px;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0;
+    line-height: 24px;
+  }
+  .card-actions {
+    float: right;
+  }
+  .card-body {
+    padding: 12px 14px;
+  }
+
+  /* BUDDY PANEL */
+  .buddy-box {
+    background: linear-gradient(135deg, #eff6ff 0%, #fef9c3 100%);
+    border: 2px solid #93c5fd;
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+  .buddy-avatar {
+    float: left;
+    width: 68px;
+    height: 68px;
+    border-radius: 12px;
+    background-color: #ffffff;
+    border: 2px solid #3b4cca;
+    text-align: center;
+    line-height: 64px;
+    font-size: 36px;
+    margin-right: 12px;
+  }
+  .buddy-info {
+    overflow: hidden;
+  }
+  .buddy-name {
+    font-size: 16px;
+    font-weight: 800;
+    color: #1e3a8a;
+  }
+  .buddy-stage {
+    font-size: 12px;
+    color: #475569;
+    margin-top: 2px;
+    font-weight: 600;
+  }
+  .xp-bar-bg {
+    width: 100%;
+    height: 14px;
+    background-color: #cbd5e1;
+    border-radius: 7px;
+    overflow: hidden;
+    margin-top: 6px;
+    border: 1px solid #94a3b8;
+  }
+  .xp-bar-fill {
+    height: 100%;
+    background-color: #10b981;
+    width: 0%;
+  }
+  .buddy-selector {
+    margin-top: 8px;
+  }
+  .buddy-chip {
+    display: inline-block;
+    padding: 4px 8px;
+    margin-right: 5px;
+    margin-bottom: 4px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background-color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .buddy-chip.active {
+    background-color: #3b4cca;
+    color: #ffffff;
+    border-color: #1e3a8a;
+  }
+
+  /* QUEST LIST */
+  .quest-item {
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 9px 10px;
+    margin-bottom: 8px;
+    background-color: #ffffff;
+  }
+  .quest-item.done {
+    background-color: #f0fdf4;
+    border-color: #86efac;
+  }
+  .quest-check {
+    float: left;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    border: 2px solid #3b4cca;
+    text-align: center;
+    line-height: 22px;
+    font-weight: 800;
+    font-size: 15px;
+    color: #ffffff;
+    background-color: #ffffff;
+    margin-right: 10px;
+    cursor: pointer;
+  }
+  .quest-item.done .quest-check {
+    background-color: #10b981;
+    border-color: #059669;
+  }
+  .quest-del {
+    float: right;
+    color: #94a3b8;
+    font-weight: 800;
+    font-size: 16px;
+    padding: 0 6px;
+    cursor: pointer;
+  }
+  .quest-del:hover {
+    color: #ef4444;
+  }
+  .quest-main {
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .quest-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background-color: #e0e7ff;
+    color: #3730a3;
+    margin-right: 6px;
+  }
+  .quest-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #1e293b;
+  }
+  .quest-item.done .quest-title {
+    text-decoration: line-through;
+    color: #64748b;
+  }
+  .quest-reward {
+    font-size: 11px;
+    color: #d97706;
+    font-weight: 800;
+    margin-top: 3px;
+  }
+
+  /* REWARD SHOP */
+  .reward-item {
+    display: inline-block;
+    width: 48%;
+    vertical-align: top;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 7px 8px;
+    margin-right: 2%;
+    margin-bottom: 6px;
+    background-color: #f8fafc;
+  }
+  .reward-item:nth-child(2n) {
+    margin-right: 0;
+  }
+  .reward-name {
+    font-size: 12px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 4px;
+  }
+
+  /* CALENDAR */
+  .cal-nav {
+    margin-bottom: 10px;
+    background-color: #f1f5f9;
+    padding: 6px 8px;
+    border-radius: 8px;
+  }
+  .cal-month-label {
+    font-weight: 800;
+    font-size: 14px;
+    color: #0f172a;
+    margin: 0 8px;
+  }
+  .month-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    margin-bottom: 10px;
+  }
+  .month-table th {
+    background-color: #3b4cca;
+    color: #ffffff;
+    font-size: 11px;
+    padding: 5px 2px;
+    text-align: center;
+    border: 1px solid #2a3799;
+  }
+  .month-table td {
+    height: 54px;
+    vertical-align: top;
+    border: 1px solid #cbd5e1;
+    padding: 3px;
+    background-color: #ffffff;
+    cursor: pointer;
+    font-size: 11px;
+  }
+  .month-table td.other-month {
+    background-color: #f8fafc;
+    color: #94a3b8;
+  }
+  .month-table td.today-cell {
+    background-color: #fef9c3;
+  }
+  .month-table td.selected-cell {
+    border: 2px solid #cc0000;
+  }
+  .day-num {
+    font-weight: 800;
+    font-size: 11px;
+    margin-bottom: 2px;
+  }
+  .day-dot {
+    display: block;
+    font-size: 9px;
+    line-height: 1.2;
+    padding: 1px 3px;
+    border-radius: 3px;
+    background-color: #dbeafe;
+    color: #1e40af;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 1px;
+  }
+  .event-row {
+    border-left: 4px solid #3b4cca;
+    background-color: #f8fafc;
+    padding: 7px 10px;
+    border-radius: 6px;
+    margin-bottom: 6px;
+    border-top: 1px solid #e2e8f0;
+    border-right: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
+  .event-row.cat-school { border-left-color: #3b4cca; }
+  .event-row.cat-fun { border-left-color: #f59e0b; }
+  .event-row.cat-family { border-left-color: #10b981; }
+  .event-title { font-size: 13px; font-weight: 700; }
+  .event-del { float: right; color: #94a3b8; font-weight: 800; cursor: pointer; padding: 0 4px; }
+  input[type=text], select { font-family: inherit; font-size: 13px; padding: 6px 8px; border: 2px solid #cbd5e1; border-radius: 8px; margin: 0 4px 6px 0; max-width: 100%; }
+  .toast { position: fixed; left: 50%; bottom: 24px; margin-left: -110px; width: 220px; text-align: center; background: #1e293b; color: #ffde00; font-weight: 800; padding: 10px; border-radius: 12px; display: none; z-index: 9; }
+  .empty { color: #94a3b8; font-size: 12px; padding: 6px 0; }
+  @media (max-width: 700px) { .col-left, .col-right { display: block; width: 100%; padding: 0; } .main-table { display: block; } }
+  .modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); z-index: 20; }
+  .modal-box { width: 260px; margin: 100px auto 0; background: #fff; border-radius: 14px; padding: 16px; text-align: center; }
+  .p-h { font-weight: 800; font-size: 13px; color: #cc0000; margin: 10px 0 6px; border-bottom: 1px solid #e2e8f0; }
+  .p-row { margin-bottom: 6px; font-size: 12px; }
+  .p-name { display: inline-block; width: 140px; font-weight: 700; overflow: hidden; vertical-align: middle; }
+  .p-num { width: 60px; }
+  .p-txt { width: 150px; }
+</style>
 </head>
 <body>
-
-  <div class="app-shell">
-    <!-- ===================================================================
-         1. TOP TRAINER HEADER & CLOCK
-         =================================================================== -->
-    <div class="top-bar">
-      <div class="top-bar-stripe"></div>
-
-      <!-- Left: Trainer Badge & XP Level -->
-      <div class="trainer-section" id="trainerProfileBtn">
-        <div class="badge-emblem" id="rankBallIcon">
-          <!-- Dynamic Pokéball SVG injected via JS -->
-        </div>
-        <div class="trainer-info">
-          <div class="trainer-name-row">
-            <span class="trainer-name" id="trainerNameDisplay">Trainer Jayden's HQ</span>
-            <span class="edit-pill">TAP TO EDIT</span>
-          </div>
-          <div class="rank-row">
-            <span class="rank-label" id="trainerRankDisplay">Lv. 1 • Poké Ball Rank</span>
-            <div class="xp-track">
-              <div class="xp-fill" id="xpBarFill"></div>
-            </div>
-            <span class="save-status-pill" id="saveStatusIndicator">● Saved</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Center: Poké-Stars Counter (Opens Reward Shop) -->
-      <div class="star-bank" id="openRewardShopBtn">
-        <svg width="30" height="30" viewBox="0 0 24 24" fill="#FACC15">
-          <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/>
-        </svg>
-        <div class="star-count-wrap">
-          <div class="star-count" id="starBalanceDisplay">0</div>
-          <div class="star-sub">Poké-Stars • Rewards</div>
-        </div>
-      </div>
-
-      <!-- Right: Digital Clock, Date & Settings Gear -->
-      <div class="clock-section">
-        <div class="clock-display" id="clockToggleBtn">
-          <div>
-            <span class="clock-time" id="clockTimeText">12:00</span><span class="clock-ampm" id="clockAmPmText">PM</span>
-          </div>
-          <div class="clock-date" id="clockDateText">Saturday, Dec 19</div>
-        </div>
-        <button class="icon-btn" id="openBackupBtn" aria-label="Parent Backup" style="margin-right:6px;" title="Parent Backup &amp; Sync">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
-            <polyline points="17 21 17 13 7 13 7 21"></polyline>
-            <polyline points="7 3 7 8 15 8"></polyline>
-          </svg>
-        </button>
-        <button class="icon-btn" id="openSettingsBtn" aria-label="Settings">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#CBD5E1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-          </svg>
-        </button>
-      </div>
+<div class="app-shell">
+  <div class="top-bar clearfix">
+    <div class="top-left"><span class="pokeball-badge"></span><span class="app-title">Trainer HQ</span><span class="trainer-rank-pill" id="rank">Rookie</span><span class="save-status" id="saveStatus">Saved</span></div>
+    <div class="top-right"><div class="clock-time" id="clock"></div><div class="clock-date" id="cdate"></div></div>
+  </div>
+  <div class="sub-bar clearfix">
+    <div class="sub-left"><span class="stat-chip">Level <strong id="lv">1</strong></span><span class="stat-chip">Coins <strong id="coins">0</strong></span><span class="stat-chip">Today <strong id="todayDone">0/0</strong></span></div>
+    <div class="sub-right"><button class="btn btn-yellow btn-sm" id="lockBtn">Parent</button></div>
+  </div>
+  <div id="parent" style="display:none;padding:12px 12px 0"><div class="card" style="border-color:#cc0000"><div class="card-header clearfix"><h3 class="card-title">Parent Settings</h3><div class="card-actions"><button class="btn btn-slate btn-sm" id="pClose">Lock</button></div></div><div class="card-body" id="pBody"></div></div></div>
+  <div class="main-table">
+    <div class="col-left">
+      <div class="card"><div class="card-header clearfix"><h3 class="card-title">My Buddy</h3></div><div class="card-body">
+        <div class="buddy-box clearfix"><div class="buddy-avatar" id="bAv"></div><div class="buddy-info"><div class="buddy-name" id="bName"></div><div class="buddy-stage" id="bStage"></div><div class="xp-bar-bg"><div class="xp-bar-fill" id="xpFill"></div></div><div class="buddy-stage" id="xpTxt"></div></div></div>
+        <div class="buddy-selector" id="bSel"></div>
+      </div></div>
+      <div class="card"><div class="card-header clearfix"><h3 class="card-title">Daily Quests</h3></div><div class="card-body">
+        <div id="qForm" style="display:none"><input type="text" id="qIn" placeholder="New quest..."><select id="qTag"><option>Home</option><option>School</option><option>Health</option><option>Fun</option></select><button class="btn btn-blue" id="qAdd">Add</button></div>
+        <div id="qList"></div>
+      </div></div>
     </div>
-
-    <!-- ===================================================================
-         2. MAIN 2-COLUMN WORKSPACE
-         =================================================================== -->
-    <div class="workspace">
-      <!-- LEFT COLUMN: ACADEMIC & DAILY QUEST TRACKER -->
-      <div class="col-left">
-        <div class="panel panel-full">
-          <div class="panel-header">
-            <div class="panel-title-wrap">
-              <svg width="22" height="22" viewBox="0 0 24 24">
-                <circle cx="12" cy="12" r="10" fill="#EF4444" stroke="#FFFFFF" stroke-width="2"/>
-                <path d="M2 12h20" stroke="#1E293B" stroke-width="2.5"/>
-                <path d="M2 12a10 10 0 0 0 20 0z" fill="#FFFFFF"/>
-                <circle cx="12" cy="12" r="3.5" fill="#FFFFFF" stroke="#1E293B" stroke-width="2"/>
-              </svg>
-              <span class="panel-title">Academic &amp; Daily Quests</span>
-            </div>
-            <div class="panel-actions">
-              <button class="btn btn-ghost" id="resetQuestsBtn" title="Uncheck today's quests (keeps all Stars &amp; XP)">New Day</button>
-              <button class="btn btn-red ml-6" id="openAddQuestBtn">+ Quest</button>
-            </div>
-          </div>
-
-          <!-- Daily Progress Bar -->
-          <div class="quest-progress-box">
-            <div class="progress-meta">
-              <span id="questProgressLabel">Today's Quests: 0 / 4 Caught</span>
-              <span id="questPercentLabel">0%</span>
-            </div>
-            <div class="progress-bar-bg">
-              <div class="progress-bar-fill" id="questProgressFill"></div>
-            </div>
-          </div>
-
-          <!-- Interactive Quest Checklist -->
-          <div class="scroll-list" id="questListContainer"></div>
-
-          <!-- Reward Goal Tracker Bar -->
-          <div class="reward-footer" id="rewardFooterBtn">
-            <div class="reward-goal-info">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="#FACC15">
-                <path d="M20 7h-2.18A3 3 0 0 0 15 3a3 3 0 0 0-3 2.09A3 3 0 0 0 9 3a3 3 0 0 0-2.82 4H4a2 2 0 0 0-2 2v3a1 1 0 0 0 1 1h1v6a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6h1a1 1 0 0 0 1-1V9a2 2 0 0 0-2-2zm-5-2a1 1 0 0 1 0 2h-2V6a1 1 0 0 1 2-1zM9 5a1 1 0 0 1 2 1v1H9a1 1 0 0 1 0-2zm-5 4h7v2H4V9zm2 4h5v6H6v-6zm12 6h-5v-6h5v6zm2-8h-7V9h7v2z"/>
-              </svg>
-              <div class="reward-goal-text">
-                <div class="reward-goal-title" id="nextGoalTitle">Next Goal: Pokémon Booster Pack (30 ★)</div>
-                <div class="reward-goal-sub" id="nextGoalSub">Tap to open Prize Shop &amp; redeem stars!</div>
-              </div>
-            </div>
-            <span class="btn btn-gold" style="height: 36px; font-size: 12px;">Shop</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- RIGHT COLUMN: FAMILY CALENDAR + BATTLE FOCUS TIMER -->
-      <div class="col-right">
-        <!-- Family Calendar & Weekly Schedule -->
-        <div class="panel panel-calendar">
-          <div class="panel-header">
-            <div class="panel-title-wrap">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="3" y="4" width="18" height="18" rx="3" ry="3"></rect>
-                <line x1="16" y1="2" x2="16" y2="6"></line>
-                <line x1="8" y1="2" x2="8" y2="6"></line>
-                <line x1="3" y1="10" x2="21" y2="10"></line>
-              </svg>
-              <span class="panel-title">Family Adventure Log</span>
-            </div>
-            <div class="panel-actions">
-              <div class="cal-view-switch">
-                <button class="cal-tab active" id="viewAgendaBtn">Agenda</button>
-                <button class="cal-tab" id="viewMonthBtn">Month</button>
-              </div>
-              <button class="btn btn-blue" id="openAddEventBtn">+ Event</button>
-            </div>
-          </div>
-
-          <!-- Agenda Mode: 7-Day Visual Strip -->
-          <div class="week-strip" id="weekStripContainer"></div>
-
-          <!-- Month Mode: Month Navigation & 7-Column Grid -->
-          <div id="monthViewContainer" style="display:none;">
-            <div class="month-nav">
-              <span class="month-label" id="monthHeaderLabel">December 2026</span>
-              <div class="month-nav-btns">
-                <button class="mini-nav-btn" id="prevMonthBtn">&lt;</button>
-                <button class="mini-nav-btn" id="todayMonthBtn">Today</button>
-                <button class="mini-nav-btn" id="nextMonthBtn">&gt;</button>
-              </div>
-            </div>
-            <div class="month-weekdays">
-              <div class="month-wd">Sun</div>
-              <div class="month-wd">Mon</div>
-              <div class="month-wd">Tue</div>
-              <div class="month-wd">Wed</div>
-              <div class="month-wd">Thu</div>
-              <div class="month-wd">Fri</div>
-              <div class="month-wd">Sat</div>
-            </div>
-            <div class="month-grid" id="monthGridContainer"></div>
-          </div>
-
-          <!-- Upcoming / Selected-Day Family Events List -->
-          <div class="scroll-list" id="eventListContainer"></div>
-        </div>
-
-        <!-- Mini Battle Focus Timer -->
-        <div class="panel panel-timer">
-          <div class="panel-header" style="margin-bottom: 8px;">
-            <div class="panel-title-wrap">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FACC15" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-              </svg>
-              <span class="panel-title">Focus Battle Timer (+5 ★)</span>
-            </div>
-          </div>
-
-          <div class="timer-body">
-            <div class="timer-readout-wrap">
-              <div class="timer-clock" id="timerDisplay">20:00</div>
-              <div class="timer-status" id="timerStatusText">Ready for Reading or Math!</div>
-            </div>
-
-            <div class="timer-controls">
-              <div class="preset-row">
-                <button class="preset-btn" data-mins="15">15m</button>
-                <button class="preset-btn active" data-mins="20">20m</button>
-                <button class="preset-btn" data-mins="30">30m</button>
-              </div>
-              <div class="action-row">
-                <button class="btn btn-green" id="timerStartPauseBtn" style="height: 40px; min-width: 88px;">Start</button>
-                <button class="btn btn-ghost ml-6" id="timerResetBtn" style="height: 40px;">Reset</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+    <div class="col-right">
+      <div class="card"><div class="card-header clearfix"><h3 class="card-title">Reward Shop</h3></div><div class="card-body" id="shop"></div></div>
+      <div class="card"><div class="card-header clearfix"><h3 class="card-title">Calendar</h3></div><div class="card-body">
+        <div class="cal-nav"><button class="btn btn-light btn-sm" id="prev">&lt;</button><span class="cal-month-label" id="mLabel"></span><button class="btn btn-light btn-sm" id="next">&gt;</button><button class="btn btn-yellow btn-sm" id="todayBtn">Today</button></div>
+        <table class="month-table"><thead><tr><th>Sun</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th></tr></thead><tbody id="cal"></tbody></table>
+        <div style="font-weight:800;font-size:13px;margin-bottom:6px" id="selLabel"></div>
+        <div id="evList"></div>
+        <div style="margin-top:8px"><input type="text" id="eIn" placeholder="New event..."><select id="eCat"><option value="school">School</option><option value="fun">Fun</option><option value="family">Family</option></select><button class="btn btn-green" id="eAdd">Add</button></div>
+      </div></div>
     </div>
   </div>
+</div>
+<div id="modal" class="modal"><div class="modal-box"><div style="font-weight:800;margin-bottom:8px">Parent PIN</div><input type="password" pattern="[0-9]*" id="pinIn" style="width:100%"><div id="pinMsg" style="color:#ef4444;font-size:12px;height:16px;margin-bottom:6px"></div><button class="btn btn-blue" id="pinOk">OK</button> <button class="btn btn-light" id="pinCancel">Cancel</button></div></div>
+<div class="toast" id="toast"></div>
+<script>
+(function () {
+  var KEY = 'jayden_trainer_hq_v2';
+  var BUDDIES = [
+    { n: 'Dragon', s: ['\uD83E\uDD5A', '\uD83D\uDC32', '\uD83D\uDC09'] },
+    { n: 'Fox', s: ['\uD83E\uDD5A', '\uD83E\uDD8A', '\uD83E\uDD8A\u2728'] },
+    { n: 'Kitty', s: ['\uD83E\uDD5A', '\uD83D\uDC31', '\uD83E\uDD81'] }
+  ];
+  var STAGE = ['Egg', 'Baby', 'Evolved'];
+  var RANKS = ['Rookie', 'Trainer', 'Ace', 'Champion', 'Master'];
+  var DEFR = [['15 min Game time', 20], ['Pick dinner', 30], ['Ice cream', 40], ['Movie night', 60], ['New toy', 150], ['Special outing', 200]];
+  var S, unlocked = false, lastAct = 0;
+  var view = new Date(); view.setDate(1);
+  var sel = key(new Date());
 
-  <!-- =====================================================================
-       MODAL 2: ADD FAMILY EVENT (ONE-TIME OR RECURRING)
-       ===================================================================== -->
-  <div class="modal-backdrop" id="addEventModal">
-    <div class="modal-card" style="max-height: 92%; overflow-y: auto; -webkit-overflow-scrolling: touch;">
-      <div class="modal-header">
-        <span class="modal-title">Add Family Calendar Event</span>
-        <button class="icon-btn" data-close="addEventModal">✕</button>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Event Name</label>
-        <input type="text" class="form-input" id="newEventTitle" placeholder="e.g., Math Kangaroo Practice or Soccer">
-      </div>
-      <div style="display: -webkit-box; display: -webkit-flex; display: flex;">
-        <div class="form-group" style="width: 52%; padding-right: 6px;">
-          <label class="form-label">Start Date</label>
-          <input type="date" class="form-input" id="newEventDate">
-        </div>
-        <div class="form-group" style="width: 48%; padding-left: 6px;">
-          <label class="form-label">Time / Note</label>
-          <input type="text" class="form-input" id="newEventTime" placeholder="e.g., 4:30 PM">
-        </div>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Event Type</label>
-        <select class="form-select" id="newEventCategory">
-          <option value="family">Family Adventure (Gold)</option>
-          <option value="school">School / Academics (Blue)</option>
-          <option value="fun">Sports &amp; Fun (Green)</option>
-          <option value="special">Pokémon / Special Event (Red)</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label class="form-label">Repeat / Recurrence</label>
-        <select class="form-select" id="newEventRepeat">
-          <option value="none">Does not repeat (One-time)</option>
-          <option value="daily">Daily (Every Day)</option>
-          <option value="weekly">Weekly (Choose Days)</option>
-          <option value="monthly">Monthly (Same Day of Month)</option>
-        </select>
-      </div>
-      <div class="form-group" id="weeklyDaysGroup" style="display:none;">
-        <label class="form-label">Repeat On These Days</label>
-        <div class="weekday-picker" id="weekdayPicker">
-          <div class="wd-toggle" data-wd="0">Sun</div>
-          <div class="wd-toggle" data-wd="1">Mon</div>
-          <div class="wd-toggle" data-wd="2">Tue</div>
-          <div class="wd-toggle" data-wd="3">Wed</div>
-          <div class="wd-toggle" data-wd="4">Thu</div>
-          <div class="wd-toggle" data-wd="5">Fri</div>
-          <div class="wd-toggle" data-wd="6">Sat</div>
-        </div>
-      </div>
-      <div class="form-group" id="repeatUntilGroup" style="display:none;">
-        <label class="form-label">Repeat End Date (Leave blank for Forever)</label>
-        <input type="date" class="form-input" id="newEventUntil">
-      </div>
-      <div class="modal-footer">
-        <button class="btn btn-ghost" data-close="addEventModal">Cancel</button>
-        <button class="btn btn-blue ml-8" id="saveEventBtn">Save Event</button>
-      </div>
-    </div>
-  </div>
+  function key(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function $(id) { return document.getElementById(id); }
+  function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function hp(s) { var x = 5381, i; for (i = 0; i < s.length; i++) { x = ((x << 5) + x + s.charCodeAt(i)) | 0; } return 'p' + x; }
+  function num(v) { var n = parseInt(v, 10); return (isNaN(n) || n < 0) ? 0 : n; }
+  function find(arr, id) { for (var i = 0; i < arr.length; i++) { if (arr[i].id === id) { return i; } } return -1; }
+  function up(el, attr) { while (el && el !== document) { if (el.getAttribute && el.getAttribute(attr) !== null) { return el; } el = el.parentNode; } return null; }
 
-  <!-- =====================================================================
-       MODAL 2B: DELETE RECURRING EVENT CHOICE
-       ===================================================================== -->
-  <div class="modal-backdrop" id="deleteRecurringModal">
-    <div class="modal-card">
-      <div class="modal-header">
-        <span class="modal-title">Remove Repeating Event</span>
-        <button class="icon-btn" data-close="deleteRecurringModal">✕</button>
-      </div>
-      <p style="font-size: 14px; color: #CBD5E1; margin-bottom: 14px;" id="deleteRecurringPrompt">
-        This is a repeating adventure. Do you want to skip just this day or delete the entire series?
-      </p>
-      <div style="display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-pack: justify; -webkit-justify-content: space-between; justify-content: space-between;">
-        <button class="btn btn-ghost" data-close="deleteRecurringModal">Cancel</button>
-        <div>
-          <button class="btn btn-gold" id="deleteSingleOccBtn">Only This Date</button>
-          <button class="btn btn-red ml-6" id="deleteEntireSeriesBtn">Entire Series</button>
-        </div>
-      </div>
-    </div>
-  </div>
+  function defaults() {
+    var r = [], i;
+    for (i = 0; i < DEFR.length; i++) { r.push({ id: i + 1, n: DEFR[i][0], c: DEFR[i][1] }); }
+    return { xp: 0, coins: 0, buddy: 0, nid: 100, xpl: 100, pin: hp('1234'),
+      quests: [{ id: 1, t: 'Brush teeth', tag: 'Health', d: '', x: 10, c: 5 }, { id: 2, t: 'Read 15 minutes', tag: 'School', d: '', x: 10, c: 5 }, { id: 3, t: 'Tidy my room', tag: 'Home', d: '', x: 10, c: 5 }],
+      rewards: r, events: [] };
+  }
+  function fix(o) {
+    var d = defaults(), k, i;
+    for (k in d) { if (o[k] === undefined) { o[k] = d[k]; } }
+    for (i = 0; i < o.quests.length; i++) {
+      if (o.quests[i].x === undefined) { o.quests[i].x = 10; }
+      if (o.quests[i].c === undefined) { o.quests[i].c = 5; }
+    }
+    return o;
+  }
+  function load() {
+    try { var r = localStorage.getItem(KEY); if (r) { S = fix(JSON.parse(r)); return; } } catch (e) {}
+    S = defaults();
+  }
+  function save() {
+    var d = new Date(), m = ('0' + d.getMinutes()).slice(-2);
+    try { localStorage.setItem(KEY, JSON.stringify(S)); $('saveStatus').textContent = 'Saved ' + (d.getHours() % 12 || 12) + ':' + m; }
+    catch (e) { $('saveStatus').textContent = 'NOT SAVED!'; }
+  }
+  function toast(m) { var t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(function () { t.style.display = 'none'; }, 1800); }
+  function level() { return Math.floor(S.xp / S.xpl) + 1; }
 
-  <!-- Toast Banner -->
-  <div class="toast" id="toastBanner"></div>
+  function tick() {
+    var d = new Date(), h = d.getHours(), m = ('0' + d.getMinutes()).slice(-2);
+    $('clock').textContent = ((h % 12) || 12) + ':' + m + ' ' + (h < 12 ? 'AM' : 'PM');
+    $('cdate').textContent = d.toDateString();
+    if (unlocked && new Date().getTime() - lastAct > 180000) { unlocked = false; renderAll(); }
+  }
 
-  <!-- =====================================================================
-       MODAL 5: PARENT BACKUP / SYNC & PROTECTED RESET
-       ===================================================================== -->
-  <div class="modal-backdrop" id="backupModal">
-    <div class="modal-card" style="max-height: 92%; overflow-y: auto; -webkit-overflow-scrolling: touch;">
-      <div class="modal-header">
-        <span class="modal-title">Parent Backup &amp; Save Sync</span>
-        <button class="icon-btn" data-close="backupModal">✕</button>
-      </div>
-      <p style="font-size: 12px; color: #CBD5E1; margin-bottom: 8px; line-height: 1.4;">
-        <strong style="color:#22C55E;" id="backupStorageSummary">Multi-Layer Save Active</strong><br>
-        Note: On iOS 9, Safari and the Home Screen icon store data separately. Copy your Save Code below to transfer progress between them or keep a backup!
-      </p>
-      <div class="form-group">
-        <label class="form-label">Save Code (Export or Paste to Restore)</label>
-        <textarea class="backup-box" id="backupCodeBox" placeholder="Tap 'Generate Save Code' or paste a backup code here..."></textarea>
-      </div>
-      <div style="display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-pack: justify; -webkit-justify-content: space-between; justify-content: space-between; margin-bottom: 14px;">
-        <button class="btn btn-blue" id="exportSaveCodeBtn">Copy Save Code</button>
-        <button class="btn btn-green" id="importSaveCodeBtn">Restore From Code</button>
-      </div>
-
-      <div style="border-top: 1px solid #334155; padding-top: 12px;">
-        <label class="form-label" style="color:#FCA5A5;">Parent Math Gate (Required to Wipe All Progress)</label>
-        <div style="display: -webkit-box; display: -webkit-flex; display: flex; -webkit-box-align: center; -webkit-align-items: center; align-items: center;">
-          <span style="font-size: 15px; font-weight: 800; color: #FACC15; margin-right: 10px;" id="mathGateQuestion">14 × 7 = ?</span>
-          <input type="number" class="form-input" id="mathGateAnswer" style="width: 110px; margin-right: 8px;" placeholder="Answer">
-          <button class="btn btn-red" id="factoryResetBtn">Factory Reset</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Toast Banner -->
-  <div class="toast" id="toastBanner"></div>
-
-  <!-- =====================================================================
-       ES5-ONLY JAVASCRIPT (100% Compatible with iOS 9.3.5 Safari)
-       ===================================================================== -->
-  <script>
-    (function () {
-      "use strict";
-
-      /* -------------------------------------------------------------------
-         1. MULTI-LAYER PERSISTENCE (localStorage + IndexedDB + Cookie + window.name)
-         ------------------------------------------------------------------- */
-      var STORAGE_KEY = "trainer_hq_v1_data";
-      var COOKIE_KEY = "trainer_hq_backup_v1";
-      var IDB_NAME = "TrainerHQ_DB";
-      var IDB_STORE = "state_store";
-      var idbReady = false;
-
-      function getTodayISO() {
-        var d = new Date();
-        var y = d.getFullYear();
-        var m = d.getMonth() + 1;
-        var day = d.getDate();
-        return y + "-" + (m < 10 ? "0" + m : m) + "-" + (day < 10 ? "0" + day : day);
+  function renderTop() {
+    var lv = level(), st = lv >= 6 ? 2 : (lv >= 3 ? 1 : 0), b = BUDDIES[S.buddy], today = key(new Date()), done = 0, i, h = '';
+    for (i = 0; i < S.quests.length; i++) { if (S.quests[i].d === today) { done++; } }
+    $('lv').textContent = lv; $('coins').textContent = S.coins;
+    $('todayDone').textContent = done + '/' + S.quests.length;
+    $('rank').textContent = RANKS[Math.min(RANKS.length - 1, Math.floor((lv - 1) / 2))];
+    $('bAv').textContent = b.s[st]; $('bName').textContent = b.n; $('bStage').textContent = 'Stage: ' + STAGE[st];
+    $('xpFill').style.width = Math.floor((S.xp % S.xpl) * 100 / S.xpl) + '%';
+    $('xpTxt').textContent = (S.xp % S.xpl) + ' / ' + S.xpl + ' XP';
+    for (i = 0; i < BUDDIES.length; i++) { h += '<span class="buddy-chip' + (i === S.buddy ? ' active' : '') + '" data-b="' + i + '">' + BUDDIES[i].n + '</span>'; }
+    $('bSel').innerHTML = h;
+  }
+  function renderQuests() {
+    var today = key(new Date()), h = '', i, q, dn;
+    for (i = 0; i < S.quests.length; i++) {
+      q = S.quests[i]; dn = q.d === today;
+      h += '<div class="quest-item' + (dn ? ' done' : '') + '">' + (unlocked ? '<span class="quest-del" data-del="' + q.id + '">\u00D7</span>' : '') + '<div class="quest-check" data-q="' + q.id + '">' + (dn ? '\u2713' : '') + '</div><div class="quest-main" data-q="' + q.id + '"><span class="quest-tag">' + esc(q.tag) + '</span><span class="quest-title">' + esc(q.t) + '</span><div class="quest-reward">+' + q.x + ' XP  +' + q.c + ' coins</div></div></div>';
+    }
+    $('qList').innerHTML = h || '<div class="empty">No quests yet.</div>';
+  }
+  function renderShop() {
+    var h = '', i, r;
+    for (i = 0; i < S.rewards.length; i++) { r = S.rewards[i]; h += '<div class="reward-item"><div class="reward-name">' + esc(r.n) + '</div><button class="btn btn-yellow btn-sm" data-r="' + r.id + '">' + r.c + ' coins</button></div>'; }
+    $('shop').innerHTML = h || '<div class="empty">No rewards yet.</div>';
+  }
+  function renderCal() {
+    var y = view.getFullYear(), m = view.getMonth(), first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
+    var tk = key(new Date()), h = '', c = 0, r, i, d, k, ev, j, cls, n;
+    $('mLabel').textContent = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m] + ' ' + y;
+    for (r = 0; r < 6; r++) {
+      h += '<tr>';
+      for (i = 0; i < 7; i++) {
+        d = new Date(y, m, 1 - first + c); c++;
+        k = key(d); cls = (d.getMonth() !== m ? 'other-month ' : '') + (k === tk ? 'today-cell ' : '') + (k === sel ? 'selected-cell' : '');
+        h += '<td class="' + cls + '" data-d="' + k + '"><div class="day-num">' + d.getDate() + '</div>';
+        n = 0;
+        for (j = 0; j < S.events.length; j++) { if (S.events[j].d === k && n++ < 2) { h += '<span class="day-dot">' + esc(S.events[j].t) + '</span>'; } }
+        h += '</td>';
       }
+      h += '</tr>';
+      if (c >= first + days) { break; }
+    }
+    $('cal').innerHTML = h;
+    $('selLabel').textContent = 'Events on ' + sel;
+    h = '';
+    for (j = 0; j < S.events.length; j++) {
+      ev = S.events[j];
+      if (ev.d === sel) { h += '<div class="event-row cat-' + ev.c + '"><span class="event-del" data-ed="' + ev.id + '">\u00D7</span><span class="event-title">' + esc(ev.t) + '</span></div>'; }
+    }
+    $('evList').innerHTML = h || '<div class="empty">Nothing planned.</div>';
+  }
+  function renderParent() {
+    $('parent').style.display = unlocked ? 'block' : 'none';
+    $('qForm').style.display = unlocked ? 'block' : 'none';
+    $('lockBtn').textContent = unlocked ? 'Lock' : 'Parent';
+    if (!unlocked) { return; }
+    var h = '<div class="p-h">Quest rewards (per quest)</div>', i, q, r;
+    for (i = 0; i < S.quests.length; i++) {
+      q = S.quests[i];
+      h += '<div class="p-row"><span class="p-name">' + esc(q.t) + '</span>XP <input class="p-num" type="text" pattern="[0-9]*" data-f="qx" data-id="' + q.id + '" value="' + q.x + '"> Coins <input class="p-num" type="text" pattern="[0-9]*" data-f="qc" data-id="' + q.id + '" value="' + q.c + '"></div>';
+    }
+    h += '<div class="p-h">Reward shop</div>';
+    for (i = 0; i < S.rewards.length; i++) {
+      r = S.rewards[i];
+      h += '<div class="p-row"><input class="p-txt" type="text" data-f="rn" data-id="' + r.id + '" value="' + esc(r.n) + '"> <input class="p-num" type="text" pattern="[0-9]*" data-f="rc" data-id="' + r.id + '" value="' + r.c + '"> coins <button class="btn btn-red btn-sm" data-a="rdel" data-id="' + r.id + '">Del</button></div>';
+    }
+    h += '<div class="p-row"><input class="p-txt" type="text" id="nrN" placeholder="New reward"> <input class="p-num" type="text" pattern="[0-9]*" id="nrC" placeholder="cost"> <button class="btn btn-green btn-sm" data-a="radd">Add reward</button></div>';
+    h += '<div class="p-h">Adjust</div><div class="p-row">XP: <button class="btn btn-blue btn-sm" data-a="adj" data-k="xp" data-v="10">+10</button> <button class="btn btn-slate btn-sm" data-a="adj" data-k="xp" data-v="-10">-10</button> &nbsp; Coins: <button class="btn btn-blue btn-sm" data-a="adj" data-k="coins" data-v="10">+10</button> <button class="btn btn-slate btn-sm" data-a="adj" data-k="coins" data-v="-10">-10</button></div>';
+    h += '<div class="p-row">XP needed per level: <input class="p-num" type="text" pattern="[0-9]*" data-f="xpl" value="' + S.xpl + '"></div>';
+    h += '<div class="p-h">PIN</div><div class="p-row"><input class="p-num" type="password" pattern="[0-9]*" id="newPin" placeholder="new PIN"> <button class="btn btn-blue btn-sm" data-a="pin">Change PIN</button></div>';
+    h += '<div class="p-h">Backup</div><div class="p-row"><textarea id="bk" rows="3" style="width:100%"></textarea></div><div class="p-row"><button class="btn btn-blue btn-sm" data-a="exp">Export (then copy text)</button> <button class="btn btn-green btn-sm" data-a="imp">Import (paste text first)</button> <button class="btn btn-red btn-sm" data-a="reset">Reset all</button></div>';
+    $('pBody').innerHTML = h;
+  }
+  function renderAll() { renderTop(); renderQuests(); renderShop(); renderCal(); renderParent(); }
+  function commit() { save(); renderAll(); }
+  function lockToggle() {
+    if (unlocked) { unlocked = false; renderAll(); return; }
+    $('pinIn').value = ''; $('pinMsg').textContent = ''; $('modal').style.display = 'block';
+    setTimeout(function () { $('pinIn').focus(); }, 80);
+  }
 
-      function getOffsetDateISO(daysFromNow) {
-        var d = new Date();
-        d.setDate(d.getDate() + daysFromNow);
-        var y = d.getFullYear();
-        var m = d.getMonth() + 1;
-        var day = d.getDate();
-        return y + "-" + (m < 10 ? "0" + m : m) + "-" + (day < 10 ? "0" + day : day);
+  document.addEventListener('click', function (e) {
+    var t = e.target, el, i, id, today = key(new Date()), a;
+    lastAct = new Date().getTime();
+    if ((el = up(t, 'data-a'))) {
+      a = el.getAttribute('data-a'); id = +el.getAttribute('data-id');
+      if (!unlocked) { return; }
+      if (a === 'adj') { var k = el.getAttribute('data-k'); S[k] = Math.max(0, S[k] + (+el.getAttribute('data-v'))); commit(); }
+      else if (a === 'rdel') { i = find(S.rewards, id); if (i > -1 && confirm('Delete this reward?')) { S.rewards.splice(i, 1); commit(); } }
+      else if (a === 'radd') { var nm = $('nrN').value.replace(/^\s+|\s+$/g, ''); if (nm) { S.rewards.push({ id: S.nid++, n: nm, c: num($('nrC').value) }); commit(); } }
+      else if (a === 'pin') { var np = $('newPin').value; if (np.length < 4) { toast('PIN: 4+ digits'); } else { S.pin = hp(np); commit(); toast('PIN changed'); } }
+      else if (a === 'exp') { $('bk').value = JSON.stringify(S); $('bk').select(); }
+      else if (a === 'imp') { try { var o = JSON.parse($('bk').value); if (confirm('Replace all data with this backup?')) { S = fix(o); commit(); toast('Imported'); } } catch (er) { toast('Invalid backup text'); } }
+      else if (a === 'reset') { if (confirm('Reset EVERYTHING (keeps PIN)?')) { var p = S.pin; S = defaults(); S.pin = p; commit(); } }
+      return;
+    }
+    if ((el = up(t, 'data-del'))) { if (!unlocked) { return; } i = find(S.quests, +el.getAttribute('data-del')); if (i > -1 && confirm('Delete this quest?')) { S.quests.splice(i, 1); commit(); } return; }
+    if ((el = up(t, 'data-q'))) {
+      i = find(S.quests, +el.getAttribute('data-q')); if (i < 0) { return; }
+      var q = S.quests[i];
+      if (q.d === today) {
+        S.xp = Math.max(0, S.xp - (q.gx !== undefined ? q.gx : q.x)); S.coins = Math.max(0, S.coins - (q.gc !== undefined ? q.gc : q.c)); q.d = '';
+      } else {
+        var before = level(); q.d = today; q.gx = q.x; q.gc = q.c; S.xp += q.x; S.coins += q.c;
+        toast('+' + q.x + ' XP  +' + q.c + ' coins!');
+        if (level() > before) { setTimeout(function () { toast('Level up! Level ' + level()); }, 1900); }
       }
-
-      function parseISOToDate(isoStr) {
-        var p = (isoStr || "").split("-");
-        if (p.length !== 3) return new Date();
-        return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
-      }
-
-      function dateToISO(dt) {
-        var y = dt.getFullYear();
-        var m = dt.getMonth() + 1;
-        var day = dt.getDate();
-        return y + "-" + (m < 10 ? "0" + m : m) + "-" + (day < 10 ? "0" + day : day);
-      }
-
-      function getDefaultState() {
-        var todayDt = new Date();
-        return {
-          trainerName: "Jayden",
-          stars: 12,
-          totalXp: 12,
-          lastQuestDate: getTodayISO(),
-          showSeconds: false,
-          icsUrl: "",
-          lastSavedAt: "",
-          quests: [
-            { id: "q1", title: "Math Practice (Beast Academy)", category: "Math Training", stars: 3, completed: false },
-            { id: "q2", title: "Reading Quest (20 Minutes)", category: "Reading Adventure", stars: 3, completed: false },
-            { id: "q3", title: "Homework & Backpack Check", category: "Homework & Gear", stars: 2, completed: false },
-            { id: "q4", title: "Bonus Brain Puzzle Challenge", category: "Bonus Boss Challenge", stars: 5, completed: false }
-          ],
-          events: [
-            { id: "e1", title: "Library Book Swap & Reading", date: getTodayISO(), time: "4:00 PM", category: "school", repeat: "weekly", repeatDays: [todayDt.getDay()], until: "", exceptions: [] },
-            { id: "e2", title: "Family Pizza & Board Game Night", date: getOffsetDateISO(1), time: "6:00 PM", category: "family", repeat: "weekly", repeatDays: [(todayDt.getDay() + 1) % 7], until: "", exceptions: [] },
-            { id: "e3", title: "Math Club / Problem Solving", date: getOffsetDateISO(2), time: "3:30 PM", category: "school", repeat: "none", repeatDays: [], until: "", exceptions: [] },
-            { id: "e4", title: "Park Bike Ride Adventure", date: getOffsetDateISO(4), time: "10:00 AM", category: "fun", repeat: "none", repeatDays: [], until: "", exceptions: [] }
-          ],
-          rewards: [
-            { id: "r1", title: "20 Mins Extra Screen / Game Time", cost: 15 },
-            { id: "r2", title: "Pick Family Dinner Menu", cost: 20 },
-            { id: "r3", title: "Pokémon Booster Card Pack", cost: 30 },
-            { id: "r4", title: "Special Weekend Outing / LEGO Set", cost: 60 }
-          ]
-        };
-      }
-
-      var state = null;
-
-      /* IndexedDB mirror for iOS 9 durability */
-      function writeIndexedDB(jsonStr) {
-        try {
-          if (!window.indexedDB) return;
-          var req = window.indexedDB.open(IDB_NAME, 1);
-          req.onupgradeneeded = function (e) {
-            var db = e.target.result;
-            if (!db.objectStoreNames.contains(IDB_STORE)) {
-              db.createObjectStore(IDB_STORE);
-            }
-          };
-          req.onsuccess = function (e) {
-            var db = e.target.result;
-            idbReady = true;
-            try {
-              var tx = db.transaction([IDB_STORE], "readwrite");
-              tx.objectStore(IDB_STORE).put(jsonStr, STORAGE_KEY);
-            } catch (err) {}
-          };
-        } catch (e) {}
-      }
-
-      function readIndexedDB(callback) {
-        try {
-          if (!window.indexedDB) {
-            callback(null);
-            return;
-          }
-          var req = window.indexedDB.open(IDB_NAME, 1);
-          req.onupgradeneeded = function (e) {
-            var db = e.target.result;
-            if (!db.objectStoreNames.contains(IDB_STORE)) {
-              db.createObjectStore(IDB_STORE);
-            }
-          };
-          req.onsuccess = function (e) {
-            var db = e.target.result;
-            idbReady = true;
-            try {
-              var tx = db.transaction([IDB_STORE], "readonly");
-              var getReq = tx.objectStore(IDB_STORE).get(STORAGE_KEY);
-              getReq.onsuccess = function () {
-                callback(getReq.result || null);
-              };
-              getReq.onerror = function () {
-                callback(null);
-              };
-            } catch (err) {
-              callback(null);
-            }
-          };
-          req.onerror = function () {
-            callback(null);
-          };
-        } catch (e) {
-          callback(null);
-        }
-      }
-
-      /* Cookie fallback mirror */
-      function writeCookieMirror(jsonStr) {
-        try {
-          var encoded = encodeURIComponent(jsonStr);
-          if (encoded.length < 3800) {
-            document.cookie = COOKIE_KEY + "=" + encoded + "; path=/; max-age=315360000";
-          }
-        } catch (e) {}
-      }
-
-      function readCookieMirror() {
-        try {
-          var parts = document.cookie.split(";");
-          for (var i = 0; i < parts.length; i++) {
-            var item = parts[i].replace(/^\s+/, "");
-            if (item.indexOf(COOKIE_KEY + "=") === 0) {
-              return decodeURIComponent(item.substring(COOKIE_KEY.length + 1));
-            }
-          }
-        } catch (e) {}
-        return null;
-      }
-
-      function normalizeState(obj) {
-        var def = getDefaultState();
-        if (!obj || typeof obj !== "object") return def;
-        if (typeof obj.trainerName !== "string") obj.trainerName = def.trainerName;
-        if (typeof obj.stars !== "number") obj.stars = def.stars;
-        if (typeof obj.totalXp !== "number") obj.totalXp = obj.stars;
-        if (!obj.quests || !obj.quests.length) obj.quests = def.quests;
-        if (!obj.events) obj.events = def.events;
-        if (!obj.rewards || !obj.rewards.length) obj.rewards = def.rewards;
-        for (var i = 0; i < obj.events.length; i++) {
-          if (!obj.events[i].repeat) obj.events[i].repeat = "none";
-          if (!obj.events[i].repeatDays) obj.events[i].repeatDays = [];
-          if (!obj.events[i].exceptions) obj.events[i].exceptions = [];
-        }
-        return obj;
-      }
-
-      function applyDailyQuestCheck() {
-        /* Only unchecks daily checklist checkboxes when calendar date changes; NEVER resets Stars, Total XP, Rank, or Events */
-        var today = getTodayISO();
-        if (state.lastQuestDate !== today) {
-          for (var i = 0; i < state.quests.length; i++) {
-            state.quests[i].completed = false;
-          }
-          state.lastQuestDate = today;
-          saveState();
-        }
-      }
-
-      function loadState(onReady) {
-        var raw = null;
-        try {
-          raw = window.localStorage.getItem(STORAGE_KEY);
-        } catch (e) {
-          raw = null;
-        }
-
-        if (!raw && window.name && window.name.indexOf("THQ:") === 0) {
-          raw = window.name.substring(4);
-        }
-        if (!raw) {
-          raw = readCookieMirror();
-        }
-
-        if (raw) {
-          try {
-            state = normalizeState(JSON.parse(raw));
-            applyDailyQuestCheck();
-            saveState();
-            onReady();
-            return;
-          } catch (e) {}
-        }
-
-        /* Fallback to IndexedDB if localStorage/cookie were empty */
-        readIndexedDB(function (idbRaw) {
-          if (idbRaw) {
-            try {
-              state = normalizeState(JSON.parse(idbRaw));
-            } catch (e) {
-              state = getDefaultState();
-            }
-          } else {
-            state = getDefaultState();
-          }
-          applyDailyQuestCheck();
-          saveState();
-          onReady();
-        });
-      }
-
-      function saveState() {
-        var now = new Date();
-        var hh = now.getHours();
-        var mm = now.getMinutes();
-        var ap = hh >= 12 ? "PM" : "AM";
-        hh = hh % 12;
-        hh = hh ? hh : 12;
-        state.lastSavedAt = hh + ":" + (mm < 10 ? "0" + mm : mm) + " " + ap;
-
-        var jsonStr = JSON.stringify(state);
-        try {
-          window.localStorage.setItem(STORAGE_KEY, jsonStr);
-        } catch (e) {}
-        try {
-          window.name = "THQ:" + jsonStr;
-        } catch (e) {}
-        writeCookieMirror(jsonStr);
-        writeIndexedDB(jsonStr);
-
-        var pill = document.getElementById("saveStatusIndicator");
-        if (pill) {
-          pill.textContent = "● Saved " + state.lastSavedAt;
-        }
-      }
-
-      /* -------------------------------------------------------------------
-         2. TOAST & MODAL HELPERS
-         ------------------------------------------------------------------- */
-      var toastTimer = null;
-      function showToast(msg) {
-        var el = document.getElementById("toastBanner");
-        el.textContent = msg;
-        el.className = "toast show";
-        if (toastTimer) {
-          clearTimeout(toastTimer);
-        }
-        toastTimer = setTimeout(function () {
-          el.className = "toast";
-        }, 2800);
-      }
-
-      function openModal(id) {
-        var el = document.getElementById(id);
-        if (el) {
-          el.className = "modal-backdrop open";
-        }
-      }
-
-      function closeModal(id) {
-        var el = document.getElementById(id);
-        if (el) {
-          el.className = "modal-backdrop";
-        }
-      }
-
-      /* -------------------------------------------------------------------
-         3. SVG ICONS (Lightweight, Zero External Network Requests)
-         ------------------------------------------------------------------- */
-      function getPokeballSvg(type, size) {
-        var topColor = "#EF4444"; /* Poké Ball */
-        var stripeHtml = "";
-        if (type === "great") {
-          topColor = "#2563EB";
-          stripeHtml = '<path d="M5 7l4 4M19 7l-4 4" stroke="#EF4444" stroke-width="2.5" stroke-linecap="round"/>';
-        } else if (type === "ultra") {
-          topColor = "#1E293B";
-          stripeHtml = '<path d="M6 5v6M18 5v6" stroke="#FACC15" stroke-width="2.6" stroke-linecap="round"/>';
-        } else if (type === "master") {
-          topColor = "#7E22CE";
-          stripeHtml = '<circle cx="7" cy="7" r="2" fill="#EC4899"/><circle cx="17" cy="7" r="2" fill="#EC4899"/>';
-        } else if (type === "empty") {
-          return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24">' +
-                 '<circle cx="12" cy="12" r="10" fill="#1E293B" stroke="#475569" stroke-width="2"/>' +
-                 '<line x1="2" y1="12" x2="22" y2="12" stroke="#475569" stroke-width="2"/>' +
-                 '<circle cx="12" cy="12" r="3.5" fill="#1E293B" stroke="#475569" stroke-width="2"/>' +
-                 '</svg>';
-        }
-
-        return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24">' +
-               '<circle cx="12" cy="12" r="10" fill="' + topColor + '" stroke="#FFFFFF" stroke-width="1.8"/>' +
-               '<path d="M2 12a10 10 0 0 0 20 0z" fill="#F8FAFC"/>' +
-               stripeHtml +
-               '<line x1="2" y1="12" x2="22" y2="12" stroke="#0F172A" stroke-width="2.4"/>' +
-               '<circle cx="12" cy="12" r="3.6" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.2"/>' +
-               '</svg>';
-      }
-
-      /* -------------------------------------------------------------------
-         4. RENDER TRAINER HEADER & RANK EVOLUTION
-         ------------------------------------------------------------------- */
-      function renderHeader() {
-        document.getElementById("trainerNameDisplay").textContent = "Trainer " + state.trainerName + "'s HQ";
-        document.getElementById("starBalanceDisplay").textContent = state.stars;
-
-        var xp = state.totalXp || 0;
-        var level = Math.floor(xp / 15) + 1;
-        var progressInLevel = ((xp % 15) / 15) * 100;
-
-        var rankName = "Poké Ball Rank";
-        var ballType = "poke";
-        if (level >= 10) {
-          rankName = "Master Ball Champion";
-          ballType = "master";
-        } else if (level >= 6) {
-          rankName = "Ultra Ball Ace";
-          ballType = "ultra";
-        } else if (level >= 3) {
-          rankName = "Great Ball Trainer";
-          ballType = "great";
-        }
-
-        document.getElementById("trainerRankDisplay").textContent = "Lv. " + level + " • " + rankName;
-        document.getElementById("xpBarFill").style.width = Math.max(8, progressInLevel) + "%";
-        document.getElementById("rankBallIcon").innerHTML = getPokeballSvg(ballType, 34);
-
-        /* Update Next Reward Goal in Quest Footer */
-        var nextGoal = null;
-        for (var i = 0; i < state.rewards.length; i++) {
-          if (state.rewards[i].cost > state.stars) {
-            nextGoal = state.rewards[i];
-            break;
-          }
-        }
-        if (nextGoal) {
-          var needed = nextGoal.cost - state.stars;
-          document.getElementById("nextGoalTitle").textContent = "Next Goal: " + nextGoal.title + " (" + nextGoal.cost + " ★)";
-          document.getElementById("nextGoalSub").textContent = "Only " + needed + " more ★ to unlock! Tap to view Prize Shop.";
-        } else {
-          document.getElementById("nextGoalTitle").textContent = "All Prize Tiers Unlocked!";
-          document.getElementById("nextGoalSub").textContent = "Tap here to spend your " + state.stars + " ★ in the Prize Shop!";
-        }
-      }
-
-      /* -------------------------------------------------------------------
-         5. LIVE CLOCK & DATE
-         ------------------------------------------------------------------- */
-      var DAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-      var DAYS_FULL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-      var MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-      function updateClock() {
-        var now = new Date();
-        var hours = now.getHours();
-        var mins = now.getMinutes();
-        var secs = now.getSeconds();
-        var ampm = hours >= 12 ? "PM" : "AM";
-        hours = hours % 12;
-        hours = hours ? hours : 12;
-
-        var timeStr = hours + ":" + (mins < 10 ? "0" + mins : mins);
-        if (state && state.showSeconds) {
-          timeStr += ":" + (secs < 10 ? "0" + secs : secs);
-        }
-
-        document.getElementById("clockTimeText").textContent = timeStr;
-        document.getElementById("clockAmPmText").textContent = ampm;
-        document.getElementById("clockDateText").textContent =
-          DAYS_FULL[now.getDay()] + ", " + MONTHS_SHORT[now.getMonth()] + " " + now.getDate();
-      }
-
-      /* -------------------------------------------------------------------
-         6. RENDER ACADEMIC QUESTS
-         ------------------------------------------------------------------- */
-      function renderQuests(justAnimatedId) {
-        var container = document.getElementById("questListContainer");
-        container.innerHTML = "";
-
-        var completedCount = 0;
-        for (var i = 0; i < state.quests.length; i++) {
-          var q = state.quests[i];
-          if (q.completed) {
-            completedCount++;
-          }
-
-          var card = document.createElement("div");
-          card.className = "quest-item" + (q.completed ? " completed" : "") + (q.id === justAnimatedId ? " just-captured" : "");
-          card.setAttribute("data-quest-id", q.id);
-
-          var ballSvg = q.completed ? getPokeballSvg("poke", 32) : getPokeballSvg("empty", 32);
-
-          card.innerHTML =
-            '<div class="quest-left">' +
-              '<div class="pokeball-check">' + ballSvg + '</div>' +
-              '<div class="quest-text-wrap">' +
-                '<div class="quest-title">' + escapeHtml(q.title) + '</div>' +
-                '<div class="quest-sub">' + escapeHtml(q.category) + '</div>' +
-              '</div>' +
-            '</div>' +
-            '<div class="quest-right">' +
-              '<span class="star-badge">' + (q.completed ? "CAUGHT +" : "+") + q.stars + ' ★</span>' +
-              '<div class="delete-mini" data-delete-quest="' + q.id + '">✕</div>' +
-            '</div>';
-
-          container.appendChild(card);
-        }
-
-        var total = state.quests.length;
-        var pct = total > 0 ? Math.round((completedCount / total) * 100) : 0;
-        document.getElementById("questProgressLabel").textContent = "Today's Quests: " + completedCount + " / " + total + " Caught";
-        document.getElementById("questPercentLabel").textContent = pct + "%";
-        document.getElementById("questProgressFill").style.width = pct + "%";
-      }
-
-      function toggleQuest(id) {
-        for (var i = 0; i < state.quests.length; i++) {
-          var q = state.quests[i];
-          if (q.id === id) {
-            q.completed = !q.completed;
-            if (q.completed) {
-              state.stars += q.stars;
-              state.totalXp += q.stars;
-              showToast("Gotcha! +" + q.stars + " Poké-Stars earned!");
-              saveState();
-              renderHeader();
-              renderQuests(id);
-            } else {
-              state.stars = Math.max(0, state.stars - q.stars);
-              state.totalXp = Math.max(0, state.totalXp - q.stars);
-              saveState();
-              renderHeader();
-              renderQuests(null);
-            }
-            return;
-          }
-        }
-      }
-
-      function deleteQuest(id) {
-        var next = [];
-        for (var i = 0; i < state.quests.length; i++) {
-          if (state.quests[i].id !== id) {
-            next.push(state.quests[i]);
-          }
-        }
-        state.quests = next;
-        saveState();
-        renderQuests(null);
-      }
-
-      /* -------------------------------------------------------------------
-         7. FAMILY CALENDAR (AGENDA + MONTHLY VIEW + RECURRING EVENTS)
-         ------------------------------------------------------------------- */
-      var calViewMode = "agenda"; /* "agenda" or "month" */
-      var viewMonthYear = (new Date()).getFullYear();
-      var viewMonthIndex = (new Date()).getMonth();
-      var selectedCalDate = getTodayISO();
-      var pendingDeleteSeriesId = null;
-      var pendingDeleteOccDate = null;
-
-      function eventOccursOnDate(ev, targetISO) {
-        if (!ev || !ev.date || targetISO < ev.date) return false;
-        if (ev.until && targetISO > ev.until) return false;
-        if (ev.exceptions && ev.exceptions.indexOf(targetISO) !== -1) return false;
-
-        var rep = ev.repeat || "none";
-        if (rep === "none") {
-          return ev.date === targetISO;
-        }
-        if (rep === "daily") {
-          return true;
-        }
-        var targetDt = parseISOToDate(targetISO);
-        var startDt = parseISOToDate(ev.date);
-        if (rep === "weekly") {
-          var days = (ev.repeatDays && ev.repeatDays.length > 0) ? ev.repeatDays : [startDt.getDay()];
-          return days.indexOf(targetDt.getDay()) !== -1;
-        }
-        if (rep === "monthly") {
-          return targetDt.getDate() === startDt.getDate();
-        }
-        return false;
-      }
-
-      function getEventsForDate(targetISO) {
-        var matches = [];
-        for (var i = 0; i < state.events.length; i++) {
-          if (eventOccursOnDate(state.events[i], targetISO)) {
-            matches.push({
-              event: state.events[i],
-              occurrenceDate: targetISO
-            });
-          }
-        }
-        return matches;
-      }
-
-      function getRepeatBadgeText(ev) {
-        var rep = ev.repeat || "none";
-        if (rep === "daily") return "Daily";
-        if (rep === "monthly") return "Monthly";
-        if (rep === "weekly") {
-          if (ev.repeatDays && ev.repeatDays.length > 0) {
-            var names = [];
-            for (var i = 0; i < ev.repeatDays.length; i++) {
-              names.push(DAYS_SHORT[ev.repeatDays[i]]);
-            }
-            return "Weekly (" + names.join(", ") + ")";
-          }
-          return "Weekly";
-        }
-        return "";
-      }
-
-      function renderCalendar() {
-        var agendaBtn = document.getElementById("viewAgendaBtn");
-        var monthBtn = document.getElementById("viewMonthBtn");
-        var weekStrip = document.getElementById("weekStripContainer");
-        var monthBox = document.getElementById("monthViewContainer");
-
-        if (calViewMode === "month") {
-          agendaBtn.className = "cal-tab";
-          monthBtn.className = "cal-tab active";
-          weekStrip.style.display = "none";
-          monthBox.style.display = "block";
-          renderMonthGrid();
-          renderSelectedDayEvents();
-        } else {
-          agendaBtn.className = "cal-tab active";
-          monthBtn.className = "cal-tab";
-          weekStrip.style.display = "-webkit-flex";
-          weekStrip.style.display = "flex";
-          monthBox.style.display = "none";
-          renderAgendaView();
-        }
-      }
-
-      function renderAgendaView() {
-        /* 7-day strip starting from today */
-        var strip = document.getElementById("weekStripContainer");
-        strip.innerHTML = "";
-        var todayISO = getTodayISO();
-
-        for (var d = 0; d < 7; d++) {
-          var dt = new Date();
-          dt.setDate(dt.getDate() + d);
-          var iso = getOffsetDateISO(d);
-          var dayMatches = getEventsForDate(iso);
-
-          var chip = document.createElement("div");
-          chip.className = "day-chip" + (iso === todayISO ? " today" : "");
-          chip.setAttribute("data-pick-date", iso);
-          chip.innerHTML =
-            '<span class="day-name">' + DAYS_SHORT[dt.getDay()] + '</span>' +
-            '<span class="day-num">' + dt.getDate() + '</span>' +
-            (dayMatches.length > 0 ? '<span class="day-dot"></span>' : '<span style="height:5px;margin-top:2px;"></span>');
-          strip.appendChild(chip);
-        }
-
-        /* Expand upcoming 30 days of occurrences */
-        var upcoming = [];
-        for (var offset = 0; offset < 30; offset++) {
-          var checkISO = getOffsetDateISO(offset);
-          var occs = getEventsForDate(checkISO);
-          for (var j = 0; j < occs.length; j++) {
-            upcoming.push(occs[j]);
-          }
-        }
-
-        var list = document.getElementById("eventListContainer");
-        list.innerHTML = "";
-
-        if (upcoming.length === 0) {
-          list.innerHTML = '<div style="text-align:center;color:#94A3B8;padding:24px;font-size:14px;">No adventures scheduled in the next 30 days. Tap <strong>+ Event</strong> to add one!</div>';
-          return;
-        }
-
-        for (var i = 0; i < upcoming.length; i++) {
-          list.appendChild(buildEventRowElement(upcoming[i].event, upcoming[i].occurrenceDate, true));
-        }
-      }
-
-      function renderMonthGrid() {
-        var monthNamesFull = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-        document.getElementById("monthHeaderLabel").textContent = monthNamesFull[viewMonthIndex] + " " + viewMonthYear;
-
-        var grid = document.getElementById("monthGridContainer");
-        grid.innerHTML = "";
-
-        var firstDayOfMonth = new Date(viewMonthYear, viewMonthIndex, 1);
-        var startWeekday = firstDayOfMonth.getDay();
-        var gridStart = new Date(viewMonthYear, viewMonthIndex, 1 - startWeekday);
-        var todayISO = getTodayISO();
-
-        /* 35 or 42 cells depending on month span */
-        var daysInMonth = new Date(viewMonthYear, viewMonthIndex + 1, 0).getDate();
-        var totalCells = (startWeekday + daysInMonth > 35) ? 42 : 35;
-
-        for (var c = 0; c < totalCells; c++) {
-          var cellDt = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + c);
-          var cellISO = dateToISO(cellDt);
-          var isOtherMonth = cellDt.getMonth() !== viewMonthIndex;
-          var isToday = cellISO === todayISO;
-          var isSelected = cellISO === selectedCalDate;
-          var matches = getEventsForDate(cellISO);
-
-          var cell = document.createElement("div");
-          cell.className = "month-cell" +
-            (isOtherMonth ? " other-month" : "") +
-            (isToday ? " today" : "") +
-            (isSelected ? " selected" : "");
-          cell.setAttribute("data-month-date", cellISO);
-
-          var dotsHtml = "";
-          var maxDots = Math.min(4, matches.length);
-          for (var m = 0; m < maxDots; m++) {
-            dotsHtml += '<span class="m-dot ' + (matches[m].event.category || "school") + '"></span>';
-          }
-
-          cell.innerHTML =
-            '<span class="m-day-num">' + cellDt.getDate() + '</span>' +
-            '<div class="m-dots">' + dotsHtml + '</div>';
-          grid.appendChild(cell);
-        }
-      }
-
-      function renderSelectedDayEvents() {
-        var list = document.getElementById("eventListContainer");
-        list.innerHTML = "";
-        var matches = getEventsForDate(selectedCalDate);
-
-        var headerDiv = document.createElement("div");
-        headerDiv.style.cssText = "font-size:12px;font-weight:800;color:#38BDF8;margin-bottom:6px;";
-        headerDiv.textContent = "Schedule for " + formatFriendlyDate(selectedCalDate) + " (" + matches.length + ")";
-        list.appendChild(headerDiv);
-
-        if (matches.length === 0) {
-          var empty = document.createElement("div");
-          empty.style.cssText = "text-align:center;color:#94A3B8;padding:12px;font-size:13px;";
-          empty.textContent = "Free day! Tap + Event to schedule an adventure.";
-          list.appendChild(empty);
-          return;
-        }
-
-        for (var i = 0; i < matches.length; i++) {
-          list.appendChild(buildEventRowElement(matches[i].event, matches[i].occurrenceDate, false));
-        }
-      }
-
-      function buildEventRowElement(ev, occDate, showDateLabel) {
-        var iconSvg = getCategorySvg(ev.category);
-        var repLabel = getRepeatBadgeText(ev);
-        var repHtml = repLabel ? '<span class="repeat-pill">↻ ' + escapeHtml(repLabel) + '</span>' : "";
-        var whenParts = [];
-        if (showDateLabel) whenParts.push(formatFriendlyDate(occDate));
-        if (ev.time) whenParts.push(escapeHtml(ev.time));
-        if (!showDateLabel && !ev.time) whenParts.push("All Day");
-
-        var item = document.createElement("div");
-        item.className = "event-item cat-" + (ev.category || "school");
-        item.innerHTML =
-          '<div class="event-main">' +
-            '<div class="event-badge">' + iconSvg + '</div>' +
-            '<div class="event-info">' +
-              '<div class="event-title">' + escapeHtml(ev.title) + repHtml + '</div>' +
-              '<div class="event-when">' + whenParts.join(" • ") + '</div>' +
-            '</div>' +
-          '</div>' +
-          '<div class="delete-mini" data-delete-event="' + ev.id + '" data-occ-date="' + occDate + '">✕</div>';
-        return item;
-      }
-
-      function formatFriendlyDate(isoStr) {
-        if (!isoStr) return "";
-        if (isoStr === getTodayISO()) return "TODAY";
-        if (isoStr === getOffsetDateISO(1)) return "TOMORROW";
-
-        var parts = isoStr.split("-");
-        if (parts.length === 3) {
-          var dt = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
-          return DAYS_SHORT[dt.getDay()] + ", " + MONTHS_SHORT[dt.getMonth()] + " " + dt.getDate();
-        }
-        return isoStr;
-      }
-
-      function getCategorySvg(cat) {
-        if (cat === "family") {
-          return '<svg width="18" height="18" viewBox="0 0 24 24" fill="#FACC15"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>';
-        }
-        if (cat === "fun") {
-          return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2.4"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>';
-        }
-        if (cat === "special") {
-          return '<svg width="18" height="18" viewBox="0 0 24 24" fill="#EF4444"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>';
-        }
-        return '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38BDF8" stroke-width="2.2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>';
-      }
-
-      /* -------------------------------------------------------------------
-         8. BATTLE FOCUS TIMER
-         ------------------------------------------------------------------- */
-      var timerSelectedMins = 20;
-      var timerSecondsLeft = 20 * 60;
-      var timerInterval = null;
-
-      function renderTimer() {
-        var m = Math.floor(timerSecondsLeft / 60);
-        var s = timerSecondsLeft % 60;
-        var str = (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
-        var disp = document.getElementById("timerDisplay");
-        disp.textContent = str;
-        disp.className = "timer-clock" + (timerInterval ? " running" : "");
-      }
-
-      function startOrPauseTimer() {
-        var btn = document.getElementById("timerStartPauseBtn");
-        var status = document.getElementById("timerStatusText");
-
-        if (timerInterval) {
-          clearInterval(timerInterval);
-          timerInterval = null;
-          btn.textContent = "Resume";
-          btn.className = "btn btn-green";
-          status.textContent = "Battle Paused";
-          renderTimer();
-          return;
-        }
-
-        btn.textContent = "Pause";
-        btn.className = "btn btn-gold";
-        status.textContent = "Focus Battle in Progress...";
-        renderTimer();
-
-        timerInterval = setInterval(function () {
-          if (timerSecondsLeft > 0) {
-            timerSecondsLeft--;
-            renderTimer();
-          } else {
-            clearInterval(timerInterval);
-            timerInterval = null;
-            btn.textContent = "Start";
-            btn.className = "btn btn-green";
-            status.textContent = "Victory! +5 Bonus Stars!";
-            state.stars += 5;
-        /* Event List Delegation (Delete One-Time or Prompt for Recurring) */
-        document.getElementById("eventListContainer").addEventListener("click", function (e) {
-          var target = e.target;
-          while (target && target !== this) {
-            var delEvId = target.getAttribute("data-delete-event");
-            if (delEvId) {
-              var occDate = target.getAttribute("data-occ-date");
-              var foundEv = null;
-              for (var i = 0; i < state.events.length; i++) {
-                if (state.events[i].id === delEvId) {
-                  foundEv = state.events[i];
-                  break;
-                }
-              }
-              if (foundEv && foundEv.repeat && foundEv.repeat !== "none") {
-                pendingDeleteSeriesId = delEvId;
-                pendingDeleteOccDate = occDate;
-                document.getElementById("deleteRecurringPrompt").textContent =
-                  'Remove "' + foundEv.title + '" on ' + formatFriendlyDate(occDate) + ' only, or delete the entire repeating series?';
-                openModal("deleteRecurringModal");
-              } else {
-                var next = [];
-                for (var j = 0; j < state.events.length; j++) {
-                  if (state.events[j].id !== delEvId) {
-                    next.push(state.events[j]);
-                  }
-                }
-                state.events = next;
-                saveState();
-                renderCalendar();
-                showToast("Event removed.");
-              }
-              return;
-            }
-            target = target.parentNode;
-          }
-        });
-
-        /* Recurring Delete Modal Actions */
-        document.getElementById("deleteSingleOccBtn").addEventListener("click", function () {
-          if (!pendingDeleteSeriesId || !pendingDeleteOccDate) return;
-          for (var i = 0; i < state.events.length; i++) {
-            if (state.events[i].id === pendingDeleteSeriesId) {
-              if (!state.events[i].exceptions) state.events[i].exceptions = [];
-              state.events[i].exceptions.push(pendingDeleteOccDate);
-              break;
-            }
-          }
-          saveState();
-          renderCalendar();
-          closeModal("deleteRecurringModal");
-          showToast("Skipped event for that date.");
-        });
-
-        document.getElementById("deleteEntireSeriesBtn").addEventListener("click", function () {
-          if (!pendingDeleteSeriesId) return;
-          var next = [];
-          for (var i = 0; i < state.events.length; i++) {
-            if (state.events[i].id !== pendingDeleteSeriesId) {
-              next.push(state.events[i]);
-            }
-          }
-          state.events = next;
-          saveState();
-          renderCalendar();
-          closeModal("deleteRecurringModal");
-          showToast("Entire repeating series deleted.");
-        });
-
-        /* Calendar Agenda / Month Toggle & Month Navigation */
-        document.getElementById("viewAgendaBtn").addEventListener("click", function () {
-          calViewMode = "agenda";
-          renderCalendar();
-        });
-
-        document.getElementById("viewMonthBtn").addEventListener("click", function () {
-          calViewMode = "month";
-          renderCalendar();
-        });
-
-        document.getElementById("prevMonthBtn").addEventListener("click", function () {
-          viewMonthIndex--;
-          if (viewMonthIndex < 0) {
-            viewMonthIndex = 11;
-            viewMonthYear--;
-          }
-          renderCalendar();
-        });
-
-        document.getElementById("nextMonthBtn").addEventListener("click", function () {
-          viewMonthIndex++;
-          if (viewMonthIndex > 11) {
-            viewMonthIndex = 0;
-            viewMonthYear++;
-          }
-          renderCalendar();
-        });
-
-        document.getElementById("todayMonthBtn").addEventListener("click", function () {
-          var now = new Date();
-          viewMonthYear = now.getFullYear();
-          viewMonthIndex = now.getMonth();
-          selectedCalDate = getTodayISO();
-          renderCalendar();
-        });
-
-        document.getElementById("monthGridContainer").addEventListener("click", function (e) {
-          var target = e.target;
-          while (target && target !== this) {
-            var picked = target.getAttribute("data-month-date");
-            if (picked) {
-              selectedCalDate = picked;
-              var dt = parseISOToDate(picked);
-              viewMonthYear = dt.getFullYear();
-              viewMonthIndex = dt.getMonth();
-              renderCalendar();
-              return;
-            }
-            target = target.parentNode;
-          }
-        });
-
-        document.getElementById("weekStripContainer").addEventListener("click", function (e) {
-          var target = e.target;
-          while (target && target !== this) {
-            var picked = target.getAttribute("data-pick-date");
-            if (picked) {
-              selectedCalDate = picked;
-              var dt = parseISOToDate(picked);
-              viewMonthYear = dt.getFullYear();
-              viewMonthIndex = dt.getMonth();
-              calViewMode = "month";
-              renderCalendar();
-              return;
-            }
-            target = target.parentNode;
-          }
-        });
-
-        /* Add Event Modal & Recurrence Controls */
-        function syncRepeatFieldsVisibility() {
-          var repVal = document.getElementById("newEventRepeat").value;
-          document.getElementById("weeklyDaysGroup").style.display = (repVal === "weekly") ? "block" : "none";
-          document.getElementById("repeatUntilGroup").style.display = (repVal !== "none") ? "block" : "none";
-        }
-
-        document.getElementById("newEventRepeat").addEventListener("change", syncRepeatFieldsVisibility);
-
-        document.getElementById("weekdayPicker").addEventListener("click", function (e) {
-          var target = e.target;
-          while (target && target !== this) {
-            if (target.getAttribute("data-wd") !== null) {
-              target.className = (target.className.indexOf("checked") !== -1) ? "wd-toggle" : "wd-toggle checked";
-              return;
-            }
-            target = target.parentNode;
-          }
-        });
-
-        document.getElementById("openAddEventBtn").addEventListener("click", function () {
-          var defaultDate = (calViewMode === "month" && selectedCalDate) ? selectedCalDate : getTodayISO();
-          var defaultWd = parseISOToDate(defaultDate).getDay();
-          document.getElementById("newEventTitle").value = "";
-          document.getElementById("newEventDate").value = defaultDate;
-          document.getElementById("newEventTime").value = "";
-          document.getElementById("newEventRepeat").value = "none";
-          document.getElementById("newEventUntil").value = "";
-
-          var wdBtns = document.querySelectorAll("#weekdayPicker .wd-toggle");
-          for (var i = 0; i < wdBtns.length; i++) {
-            var wdNum = parseInt(wdBtns[i].getAttribute("data-wd"), 10);
-            wdBtns[i].className = (wdNum === defaultWd) ? "wd-toggle checked" : "wd-toggle";
-          }
-          syncRepeatFieldsVisibility();
-          openModal("addEventModal");
-        });
-
-        document.getElementById("saveEventBtn").addEventListener("click", function () {
-          var title = document.getElementById("newEventTitle").value.trim();
-          if (!title) {
-            showToast("Enter an event name first!");
-            return;
-          }
-          var dateVal = document.getElementById("newEventDate").value || getTodayISO();
-          var timeVal = document.getElementById("newEventTime").value.trim();
-          var catVal = document.getElementById("newEventCategory").value;
-          var repVal = document.getElementById("newEventRepeat").value;
-          var untilVal = (repVal !== "none") ? (document.getElementById("newEventUntil").value || "") : "";
-
-          var repeatDays = [];
-          if (repVal === "weekly") {
-            var wdBtns = document.querySelectorAll("#weekdayPicker .wd-toggle.checked");
-            for (var i = 0; i < wdBtns.length; i++) {
-              repeatDays.push(parseInt(wdBtns[i].getAttribute("data-wd"), 10));
-            }
-            if (repeatDays.length === 0) {
-              repeatDays.push(parseISOToDate(dateVal).getDay());
-            }
-          }
-
-          state.events.push({
-            id: "e_" + Date.now(),
-            title: title,
-            date: dateVal,
-            time: timeVal,
-            category: catVal,
-            repeat: repVal,
-            repeatDays: repeatDays,
-            until: untilVal,
-            exceptions: []
-          });
-          selectedCalDate = dateVal;
-          saveState();
-          renderCalendar();
-          closeModal("addEventModal");
-          showToast(repVal !== "none" ? "Repeating event saved!" : "Event added to Adventure Log!");
-        });
-
-        /* Parent Backup & Sync Modal + Math Gate */
-        var mathA = 14;
-        var mathB = 7;
-
-        function refreshMathGate() {
-          mathA = Math.floor(Math.random() * 8) + 12; /* 12..19 */
-          mathB = Math.floor(Math.random() * 6) + 4;  /* 4..9 */
-          document.getElementById("mathGateQuestion").textContent = mathA + " × " + mathB + " = ?";
-          document.getElementById("mathGateAnswer").value = "";
-        }
-
-        document.getElementById("openBackupBtn").addEventListener("click", function () {
-          refreshMathGate();
-          var code = "THQ1:" + btoa(unescape(encodeURIComponent(JSON.stringify(state))));
-          document.getElementById("backupCodeBox").value = code;
-          document.getElementById("backupStorageSummary").textContent =
-            "Saved on Device (" + (state.lastSavedAt || "Now") + ") • " + state.stars + " ★ • " + state.events.length + " Calendar Rules";
-          openModal("backupModal");
-        });
-
-        document.getElementById("exportSaveCodeBtn").addEventListener("click", function () {
-          var box = document.getElementById("backupCodeBox");
-          box.value = "THQ1:" + btoa(unescape(encodeURIComponent(JSON.stringify(state))));
-          box.focus();
-          box.select();
-          try {
-            document.execCommand("copy");
-            showToast("Save Code copied! Keep it safe or paste in Home Screen app.");
-          } catch (e) {
-            showToast("Save Code generated — select and copy text above.");
-          }
-        });
-
-        document.getElementById("importSaveCodeBtn").addEventListener("click", function () {
-          var rawInput = document.getElementById("backupCodeBox").value.trim();
-          if (!rawInput) {
-            showToast("Paste a Save Code into the box first.");
-            return;
-          }
-          try {
-            var jsonText = rawInput;
-            if (rawInput.indexOf("THQ1:") === 0) {
-              jsonText = decodeURIComponent(escape(atob(rawInput.substring(5))));
-            }
-            var parsed = JSON.parse(jsonText);
-            state = normalizeState(parsed);
-            saveState();
-            renderHeader();
-            renderQuests(null);
-            renderCalendar();
-            closeModal("backupModal");
-            showToast("Trainer HQ progress restored!");
-          } catch (e) {
-            showToast("Invalid Save Code. Please check and try again.");
-          }
-        });
-
-        document.getElementById("factoryResetBtn").addEventListener("click", function () {
-          var ans = parseInt(document.getElementById("mathGateAnswer").value, 10);
-          if (ans !== (mathA * mathB)) {
-            showToast("Incorrect math answer — progress protected!");
-            refreshMathGate();
-            return;
-          }
-          state = getDefaultState();
-          saveState();
-          renderHeader();
-          renderQuests(null);
-          renderCalendar();
-          closeModal("backupModal");
-          showToast("Factory reset complete.");
-        });
-
-        /* Timer Presets & Controls */
-        var presetBtns = document.querySelectorAll(".preset-btn");
-        for (var i = 0; i < presetBtns.length; i++) {
-          presetBtns[i].addEventListener("click", function () {
-            for (var j = 0; j < presetBtns.length; j++) {
-              presetBtns[j].className = "preset-btn";
-            }
-            this.className = "preset-btn active";
-            timerSelectedMins = parseInt(this.getAttribute("data-mins"), 10) || 20;
-            resetTimer();
-          });
-        }
-
-        document.getElementById("timerStartPauseBtn").addEventListener("click", startOrPauseTimer);
-        document.getElementById("timerResetBtn").addEventListener("click", resetTimer);
-
-        /* Close Modals via [data-close] buttons or backdrop tap */
-        var closeBtns = document.querySelectorAll("[data-close]");
-        for (var k = 0; k < closeBtns.length; k++) {
-          closeBtns[k].addEventListener("click", function () {
-            closeModal(this.getAttribute("data-close"));
-          });
-        }
-      }
-
-      /* Boot Application */
-      loadState(function () {
-        bindEvents();
-        renderHeader();
-        renderQuests(null);
-        renderCalendar();
-        renderTimer();
-        updateClock();
-        setInterval(updateClock, 1000);
-      });
-    })();
-  </script>
+      commit(); return;
+    }
+    if ((el = up(t, 'data-b'))) { S.buddy = +el.getAttribute('data-b'); commit(); return; }
+    if ((el = up(t, 'data-r'))) {
+      i = find(S.rewards, +el.getAttribute('data-r')); if (i < 0) { return; }
+      var rw = S.rewards[i];
+      if (S.coins < rw.c) { toast('Need ' + (rw.c - S.coins) + ' more coins'); return; }
+      if (confirm('Buy "' + rw.n + '" for ' + rw.c + ' coins?')) { S.coins -= rw.c; commit(); toast('Enjoy: ' + rw.n + '!'); }
+      return;
+    }
+    if ((el = up(t, 'data-d'))) { sel = el.getAttribute('data-d'); renderCal(); return; }
+    if ((el = up(t, 'data-ed'))) { i = find(S.events, +el.getAttribute('data-ed')); if (i > -1) { S.events.splice(i, 1); commit(); } return; }
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target, f = t.getAttribute && t.getAttribute('data-f'), id, i;
+    if (!f || !unlocked) { return; }
+    id = +t.getAttribute('data-id');
+    if (f === 'qx' || f === 'qc') { i = find(S.quests, id); if (i > -1) { S.quests[i][f === 'qx' ? 'x' : 'c'] = num(t.value); } }
+    else if (f === 'rn') { i = find(S.rewards, id); if (i > -1 && t.value) { S.rewards[i].n = t.value; } }
+    else if (f === 'rc') { i = find(S.rewards, id); if (i > -1) { S.rewards[i].c = num(t.value); } }
+    else if (f === 'xpl') { S.xpl = Math.max(10, num(t.value)); t.value = S.xpl; }
+    save(); renderTop(); renderQuests(); renderShop();
+  });
+  $('qAdd').onclick = function () {
+    var v = $('qIn').value.replace(/^\s+|\s+$/g, ''); if (!v || !unlocked) { return; }
+    S.quests.push({ id: S.nid++, t: v, tag: $('qTag').value, d: '', x: 10, c: 5 }); $('qIn').value = ''; commit();
+  };
+  $('eAdd').onclick = function () {
+    var v = $('eIn').value.replace(/^\s+|\s+$/g, ''); if (!v) { return; }
+    S.events.push({ id: S.nid++, t: v, c: $('eCat').value, d: sel }); $('eIn').value = ''; commit();
+  };
+  $('prev').onclick = function () { view.setMonth(view.getMonth() - 1); renderCal(); };
+  $('next').onclick = function () { view.setMonth(view.getMonth() + 1); renderCal(); };
+  $('todayBtn').onclick = function () { view = new Date(); view.setDate(1); sel = key(new Date()); renderCal(); };
+  $('lockBtn').onclick = lockToggle;
+  $('pClose').onclick = lockToggle;
+  $('pinCancel').onclick = function () { $('modal').style.display = 'none'; };
+  $('pinOk').onclick = function () {
+    if (hp($('pinIn').value) === S.pin) { unlocked = true; lastAct = new Date().getTime(); $('modal').style.display = 'none'; renderAll(); }
+    else { $('pinMsg').textContent = 'Wrong PIN'; $('pinIn').value = ''; }
+  };
+
+  load(); tick(); setInterval(tick, 20000); renderAll(); save();
+})();
+</script>
 </body>
 </html>
