@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Trainer HQ">
+<title>Trainer HQ — Kid's Adventure Dashboard</title>
+<style>
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    background-color: #131d36;
+    color: #1e293b;
+  }
+  body {
+    padding: 10px;
+  }
+  .app-shell {
+    max-width: 1024px;
+    min-height: 720px;
+    margin: 0 auto;
+    background-color: #f1f5f9;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    border: 3px solid #3b4cca;
+  }
+
+  /* HEADER */
+  .top-bar {
+    background-color: #cc0000;
+    background-image: linear-gradient(180deg, #e60000 0%, #b30000 100%);
+    color: #ffffff;
+    padding: 12px 18px;
+    border-bottom: 4px solid #1e293b;
+    overflow: hidden;
+  }
+  .top-left {
+    float: left;
+  }
+  .top-right {
+    float: right;
+    text-align: right;
+  }
+  .clearfix:after {
+    content: "";
+    display: table;
+    clear: both;
+  }
+  .pokeball-badge {
+    display: inline-block;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, #ffffff 0%, #ffffff 46%, #1e293b 46%, #1e293b 54%, #ffde00 54%, #ffde00 100%);
+    border: 3px solid #1e293b;
+    vertical-align: middle;
+    margin-right: 8px;
+  }
+  .app-title {
+    display: inline-block;
+    vertical-align: middle;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    text-shadow: 1px 2px 0 rgba(0,0,0,0.25);
+  }
+  .trainer-rank-pill {
+    display: inline-block;
+    vertical-align: middle;
+    margin-left: 10px;
+    background-color: #ffde00;
+    color: #1e293b;
+    font-weight: 800;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 12px;
+    border: 2px solid #1e293b;
+  }
+  .save-status {
+    display: inline-block;
+    vertical-align: middle;
+    margin-left: 8px;
+    background-color: rgba(0,0,0,0.28);
+    color: #a7f3d0;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 9px;
+    border-radius: 10px;
+  }
+  .clock-time {
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  .clock-date {
+    font-size: 12px;
+    opacity: 0.92;
+    margin-top: 2px;
+  }
+
+  /* SUB-TOOLBAR */
+  .sub-bar {
+    background-color: #1e293b;
+    color: #ffffff;
+    padding: 8px 18px;
+    font-size: 13px;
+  }
+  .sub-left {
+    float: left;
+  }
+  .sub-right {
+    float: right;
+  }
+  .stat-chip {
+    display: inline-block;
+    background-color: #334155;
+    padding: 4px 10px;
+    border-radius: 8px;
+    margin-right: 8px;
+    font-weight: 700;
+  }
+  .stat-chip strong {
+    color: #ffde00;
+  }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-block;
+    border: none;
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    vertical-align: middle;
+  }
+  .btn:active {
+    opacity: 0.8;
+  }
+  .btn-yellow {
+    background-color: #ffde00;
+    color: #1e293b;
+    border: 1px solid #b39b00;
+  }
+  .btn-blue {
+    background-color: #3b4cca;
+    color: #ffffff;
+  }
+  .btn-green {
+    background-color: #10b981;
+    color: #ffffff;
+  }
+  .btn-slate {
+    background-color: #475569;
+    color: #ffffff;
+  }
+  .btn-red {
+    background-color: #ef4444;
+    color: #ffffff;
+  }
+  .btn-light {
+    background-color: #e2e8f0;
+    color: #1e293b;
+  }
+  .btn-sm {
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+
+  /* MAIN 2-COLUMN LAYOUT (Table-cell fallback safe for iOS 9 + PC) */
+  .main-table {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+    padding: 12px;
+  }
+  .col-left {
+    display: table-cell;
+    width: 50%;
+    vertical-align: top;
+    padding-right: 8px;
+  }
+  .col-right {
+    display: table-cell;
+    width: 50%;
+    vertical-align: top;
+    padding-left: 8px;
+  }
+
+  /* CARDS */
+  .card {
+    background-color: #ffffff;
+    border-radius: 12px;
+    border: 2px solid #cbd5e1;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .card-header {
+    background-color: #f8fafc;
+    padding: 10px 14px;
+    border-bottom: 2px solid #e2e8f0;
+  }
+  .card-title {
+    float: left;
+    font-size: 15px;
+    font-weight: 800;
+    color: #0f172a;
+    margin: 0;
+    line-height: 24px;
+  }
+  .card-actions {
+    float: right;
+  }
+  .card-body {
+    padding: 12px 14px;
+  }
+
+  /* BUDDY PANEL */
+  .buddy-box {
+    background: linear-gradient(135deg, #eff6ff 0%, #fef9c3 100%);
+    border: 2px solid #93c5fd;
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 10px;
+  }
+  .buddy-avatar {
+    float: left;
+    width: 68px;
+    height: 68px;
+    border-radius: 12px;
+    background-color: #ffffff;
+    border: 2px solid #3b4cca;
+    text-align: center;
+    line-height: 64px;
+    font-size: 36px;
+    margin-right: 12px;
+  }
+  .buddy-info {
+    overflow: hidden;
+  }
+  .buddy-name {
+    font-size: 16px;
+    font-weight: 800;
+    color: #1e3a8a;
+  }
+  .buddy-stage {
+    font-size: 12px;
+    color: #475569;
+    margin-top: 2px;
+    font-weight: 600;
+  }
+  .xp-bar-bg {
+    width: 100%;
+    height: 14px;
+    background-color: #cbd5e1;
+    border-radius: 7px;
+    overflow: hidden;
+    margin-top: 6px;
+    border: 1px solid #94a3b8;
+  }
+  .xp-bar-fill {
+    height: 100%;
+    background-color: #10b981;
+    width: 0%;
+  }
+  .buddy-selector {
+    margin-top: 8px;
+  }
+  .buddy-chip {
+    display: inline-block;
+    padding: 4px 8px;
+    margin-right: 5px;
+    margin-bottom: 4px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+    background-color: #ffffff;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .buddy-chip.active {
+    background-color: #3b4cca;
+    color: #ffffff;
+    border-color: #1e3a8a;
+  }
+
+  /* QUEST LIST */
+  .quest-item {
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 9px 10px;
+    margin-bottom: 8px;
+    background-color: #ffffff;
+  }
+  .quest-item.done {
+    background-color: #f0fdf4;
+    border-color: #86efac;
+  }
+  .quest-check {
+    float: left;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    border: 2px solid #3b4cca;
+    text-align: center;
+    line-height: 22px;
+    font-weight: 800;
+    font-size: 15px;
+    color: #ffffff;
+    background-color: #ffffff;
+    margin-right: 10px;
+    cursor: pointer;
+  }
+  .quest-item.done .quest-check {
+    background-color: #10b981;
+    border-color: #059669;
+  }
+  .quest-del {
+    float: right;
+    color: #94a3b8;
+    font-weight: 800;
+    font-size: 16px;
+    padding: 0 6px;
+    cursor: pointer;
+  }
+  .quest-del:hover {
+    color: #ef4444;
+  }
+  .quest-main {
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .quest-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background-color: #e0e7ff;
+    color: #3730a3;
+    margin-right: 6px;
+  }
+  .quest-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #1e293b;
+  }
+  .quest-item.done .quest-title {
+    text-decoration: line-through;
+    color: #64748b;
+  }
+  .quest-reward {
+    font-size: 11px;
+    color: #d97706;
+    font-weight: 800;
+    margin-top: 3px;
+  }
+
+  /* REWARD SHOP */
+  .reward-item {
+    display: inline-block;
+    width: 48%;
+    vertical-align: top;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 7px 8px;
+    margin-right: 2%;
+    margin-bottom: 6px;
+    background-color: #f8fafc;
+  }
+  .reward-item:nth-child(2n) {
+    margin-right: 0;
+  }
+  .reward-name {
+    font-size: 12px;
+    font-weight: 700;
+    color: #1e293b;
+    margin-bottom: 4px;
+  }
+
+  /* CALENDAR */
+  .cal-nav {
+    margin-bottom: 10px;
+    background-color: #f1f5f9;
+    padding: 6px 8px;
+    border-radius: 8px;
+  }
+  .cal-month-label {
+    font-weight: 800;
+    font-size: 14px;
+    color: #0f172a;
+    margin: 0 8px;
+  }
+  .month-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    margin-bottom: 10px;
+  }
+  .month-table th {
+    background-color: #3b4cca;
+    color: #ffffff;
+    font-size: 11px;
+    padding: 5px 2px;
+    text-align: center;
+    border: 1px solid #2a3799;
+  }
+  .month-table td {
+    height: 54px;
+    vertical-align: top;
+    border: 1px solid #cbd5e1;
+    padding: 3px;
+    background-color: #ffffff;
+    cursor: pointer;
+    font-size: 11px;
+  }
+  .month-table td.other-month {
+    background-color: #f8fafc;
+    color: #94a3b8;
+  }
+  .month-table td.today-cell {
+    background-color: #fef9c3;
+  }
+  .month-table td.selected-cell {
+    border: 2px solid #cc0000;
+  }
+  .day-num {
+    font-weight: 800;
+    font-size: 11px;
+    margin-bottom: 2px;
+  }
+  .day-dot {
+    display: block;
+    font-size: 9px;
+    line-height: 1.2;
+    padding: 1px 3px;
+    border-radius: 3px;
+    background-color: #dbeafe;
+    color: #1e40af;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 1px;
+  }
+  .event-row {
+    border-left: 4px solid #3b4cca;
+    background-color: #f8fafc;
+    padding: 7px 10px;
+    border-radius: 6px;
+    margin-bottom: 6px;
+    border-top: 1px solid #e2e8f0;
+    border-right: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .event-row.cat-school { border-left-color: #3b4cca; }
+  .event-row.cat-fun { border-left-color: #f59e0b; }
+  .event-row.cat-family { border-left-color: #10b981; }
+  .event-title { font-size: 13px; font-weight: 700; }
+  .event-del { float: right; color: #94a3b8; font-weight: 800; cursor: pointer; padding: 0 4px; }
+  input[type=text], select { font-family: inherit; font-size: 13px; padding: 6px 8px; border: 2px solid #cbd5e1; border-radius: 8px; margin: 0 4px 6px 0; max-width: 100%; }
+  .toast { position: fixed; left: 50%; bottom: 24px; margin-left: -110px; width: 220px; text-align: center; background: #1e293b; color: #ffde00; font-weight: 800; padding: 10px; border-radius: 12px; display: none; z-index: 9; }
+  .empty { color: #94a3b8; font-size: 12px; padding: 6px 0; }
+  @media (max-width: 700px) { .col-left, .col-right { display: block; width: 100%; padding: 0; } .main-table { display: block; } }
+  .modal { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); z-index: 20; }
+  .modal-box { width: 260px; margin: 100px auto 0; background: #fff; border-radius: 14px; padding: 16px; text-align: center; }
+  .p-h { font-weight: 800; font-size: 13px; color: #cc0000; margin: 10px 0 6px; border-bottom: 1px solid #e2e8f0; }
+  .p-row { margin-bottom: 6px; font-size: 12px; }
+  .p-name { display: inline-block; width: 140px; font-weight: 700; overflow: hidden; vertical-align: middle; }
+  .p-num { width: 60px; }
+  .p-txt { width: 150px; }
+  html, body { cursor: pointer; -webkit-text-size-adjust: 100%; }
+  body { padding: 6px; }
+  body.standalone { padding-top: 26px; }
+  .app-shell { min-height: 0; }
+  .btn { padding: 9px 14px; font-size: 13px; }
+  .btn-sm { padding: 7px 10px; font-size: 12px; }
+  .quest-check { width: 34px; height: 34px; line-height: 30px; font-size: 18px; }
+  .quest-item { padding: 10px; }
+  .cal-wrap { padding: 0 12px 12px; }
+  .week-table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-bottom: 10px; }
+  .week-table th { background-color: #3b4cca; color: #fff; font-size: 12px; padding: 8px 2px; text-align: center; border: 1px solid #2a3799; }
+  .week-table td { vertical-align: top; height: 110px; border: 1px solid #cbd5e1; padding: 4px; background-color: #fff; font-size: 11px; }
+  .week-table td.today-cell { background-color: #fef9c3; }
+  .week-table td.selected-cell { border: 2px solid #cc0000; }
+  .wk-ev { border-left: 3px solid #3b4cca; background-color: #eef2ff; border-radius: 4px; padding: 3px 4px; margin-bottom: 4px; font-size: 11px; font-weight: 700; word-wrap: break-word; }
+  .wk-ev.cat-fun { border-left-color: #f59e0b; background-color: #fffbeb; }
+  .wk-ev.cat-family { border-left-color: #10b981; background-color: #ecfdf5; }
+  .wk-time { display: block; font-size: 10px; color: #64748b; }
+  .month-table td { height: 58px; }
+  .p-q { border-bottom: 1px dashed #cbd5e1; margin-bottom: 4px; }
+  .buddy-avatar { width: 112px; height: 112px; line-height: 108px; font-size: 14px; }
+  .buddy-avatar.pop { -webkit-animation: pop 1s; animation: pop 1s; }
+  @-webkit-keyframes pop { 0% { -webkit-transform: scale(1); } 50% { -webkit-transform: scale(1.4); } 100% { -webkit-transform: scale(1); } }
+  @keyframes pop { 0% { transform: scale(1); } 50% { transform: scale(1.4); } 100% { transform: scale(1); } }
+  .sp-big { width: 96px; height: 96px; vertical-align: middle; }
+  .dex-tile { display: inline-block; width: 15.6%; margin: 0 0.6% 8px; vertical-align: top; text-align: center; border: 2px solid #cbd5e1; border-radius: 10px; background-color: #f8fafc; padding: 6px 2px; cursor: pointer; }
+  .dex-tile img { width: 72px; height: 72px; }
+  .dex-tile.partner { border-color: #cc0000; background-color: #fef9c3; }
+  .dex-tile.done { border-color: #10b981; }
+  .dex-tile.locked img { -webkit-filter: brightness(0); filter: brightness(0); opacity: 0.3; }
+  .dex-name { font-size: 12px; font-weight: 800; color: #1e293b; }
+  .dex-dots { font-size: 11px; color: #d97706; }
+  @media (max-width: 700px) { .dex-tile { width: 30%; } }
+  .wk-prog { display: block; font-size: 10px; font-weight: 700; color: #fde68a; }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="top-bar clearfix">
+    <div class="top-left"><span class="pokeball-badge"></span><span class="app-title">Trainer HQ</span><span class="trainer-rank-pill" id="rank">Rookie</span><span class="save-status" id="saveStatus">Saved</span></div>
+    <div class="top-right"><div class="clock-time" id="clock"></div><div class="clock-date" id="cdate"></div></div>
+  </div>
+  <div class="sub-bar clearfix">
+    <div class="sub-left"><span class="stat-chip">Level <strong id="lv">1</strong></span><span class="stat-chip">Evolved <strong id="evCount">0/18</strong></span><span class="stat-chip">Today <strong id="todayDone">0/0</strong></span></div>
+    <div class="sub-right"><button class="btn btn-blue btn-sm" id="dexBtn">Collection</button> <button class="btn btn-yellow btn-sm" id="lockBtn">Parent</button></div>
+  </div>
+  <div id="mainView">
+  <div id="parent" style="display:none;padding:12px 12px 0"><div class="card" style="border-color:#cc0000"><div class="card-header clearfix"><h3 class="card-title">Parent Settings</h3><div class="card-actions"><button class="btn btn-slate btn-sm" id="pClose">Lock</button></div></div><div class="card-body" id="pBody"></div></div></div>
+  <div class="main-table">
+    <div class="col-left">
+      <div class="card"><div class="card-header clearfix"><h3 class="card-title">My Partner</h3></div><div class="card-body">
+        <div class="buddy-box clearfix"><div class="buddy-avatar" id="bAv"></div><div class="buddy-info"><div class="buddy-name" id="bName"></div><div class="buddy-stage" id="bStage"></div><div class="xp-bar-bg"><div class="xp-bar-fill" id="xpFill"></div></div><div class="buddy-stage" id="xpTxt"></div></div></div>
+        <div class="buddy-stage">Finish quests to earn XP and evolve your partner. Tap a Pokémon in the Collection to switch partners.</div>
+      </div></div>
+    </div>
+    <div class="col-right">
+      <div class="card"><div class="card-header clearfix"><h3 class="card-title" id="qTitle">Today's Quests</h3><div class="card-actions"><button class="btn btn-yellow btn-sm" id="qToday" style="display:none">Back to today</button></div></div><div class="card-body">
+        <div id="qForm" style="display:none"><input type="text" id="qIn" placeholder="New quest..." style="width:50%"><select id="qTag"><option>Home</option><option>School</option><option>Health</option><option>Fun</option></select> XP<input type="text" id="qX" value="10" pattern="[0-9]*" style="width:46px"> <button class="btn btn-blue" id="qAdd">Add</button></div>
+        <div id="qList"></div>
+      </div></div>
+    </div>
+  </div>
+  
+  <div class="cal-wrap"><div class="card"><div class="card-header clearfix"><h3 class="card-title">Schedule</h3><div class="card-actions"><button class="btn btn-blue btn-sm" id="viewBtn">Month view</button></div></div><div class="card-body">
+    <div class="cal-nav"><button class="btn btn-light btn-sm" id="prev">&lt;</button><span class="cal-month-label" id="mLabel"></span><button class="btn btn-light btn-sm" id="next">&gt;</button> <button class="btn btn-yellow btn-sm" id="todayBtn">Today</button></div>
+    <div id="calBox"></div>
+    <div style="font-weight:800;font-size:13px;margin-bottom:6px" id="selLabel"></div>
+    <div id="evList"></div>
+    <div style="margin-top:8px"><input type="time" id="eTm"> <input type="text" id="eIn" placeholder="New event..." style="width:38%"><select id="eCat"><option value="school">School</option><option value="fun">Fun</option><option value="family">Family</option></select><button class="btn btn-green" id="eAdd">Add</button></div>
+  </div></div></div>
+  </div>
+  <div id="dexView" style="display:none"><div class="cal-wrap" style="padding-top:12px"><div class="card"><div class="card-header clearfix"><h3 class="card-title">Collection</h3><div class="card-actions"><button class="btn btn-blue btn-sm" id="dexBack">Back</button></div></div><div class="card-body"><div class="buddy-stage" style="margin-bottom:8px" id="dexHint"></div><div id="dex"></div></div></div></div></div>
+</div>
+<div id="modal" class="modal"><div class="modal-box"><div style="font-weight:800;margin-bottom:8px">Parent PIN</div><input type="password" pattern="[0-9]*" id="pinIn" style="width:100%"><div id="pinMsg" style="color:#ef4444;font-size:12px;height:16px;margin-bottom:6px"></div><button class="btn btn-blue" id="pinOk">OK</button> <button class="btn btn-light" id="pinCancel">Cancel</button></div></div>
+<div class="toast" id="toast"></div>
+<script>
+
+(function () {
+  var KEY = 'jayden_trainer_hq_v2';
+  var BUDDIES = [
+    { n: 'Dragon', s: ['\uD83E\uDD5A', '\uD83D\uDC32', '\uD83D\uDC09'] },
+    { n: 'Fox', s: ['\uD83E\uDD5A', '\uD83E\uDD8A', '\uD83E\uDD8A\u2728'] },
+    { n: 'Kitty', s: ['\uD83E\uDD5A', '\uD83D\uDC31', '\uD83E\uDD81'] }
+  ];
+  var STAGE = ['Egg', 'Baby', 'Evolved'];
+  var RANKS = ['Rookie', 'Trainer', 'Ace', 'Champion', 'Master'];
+  var TAGS = ['Home', 'School', 'Health', 'Fun'];
+  var DN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var BASE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/';
+  var SRC = ['https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/', 'https://fastly.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/', BASE];
+  var BALL = 'data:image/svg+xml;charset=utf8,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 96 96%27%3E%3Ccircle cx=%2748%27 cy=%2748%27 r=%2738%27 fill=%27%23fff%27 stroke=%27%231e293b%27 stroke-width=%276%27/%3E%3Cpath d=%27M10 48a38 38 0 0 1 76 0z%27 fill=%27%23cc0000%27 stroke=%27%231e293b%27 stroke-width=%276%27/%3E%3Ccircle cx=%2748%27 cy=%2748%27 r=%2711%27 fill=%27%23fff%27 stroke=%27%231e293b%27 stroke-width=%276%27/%3E%3C/svg%3E';
+  var pk = { ok: [0, 0, 0], bad: 0 };
+  window.pkErr = function (img) {
+    var s = +img.getAttribute('data-s') + 1;
+    if (s < SRC.length) { img.setAttribute('data-s', s); img.src = SRC[s] + img.getAttribute('data-id') + '.png'; }
+    else { pk.bad++; img.onerror = null; img.onload = null; img.setAttribute('data-s', 'x'); img.src = BALL; }
+  };
+  window.pkOk = function (img) { var s = img.getAttribute('data-s'); if (s !== 'x') { pk.ok[+s]++; } };
+  var LINES = [
+    { i: [1, 2, 3], s: ['Bulbasaur', 'Ivysaur', 'Venusaur'] },
+    { i: [4, 5, 6], s: ['Charmander', 'Charmeleon', 'Charizard'] },
+    { i: [7, 8, 9], s: ['Squirtle', 'Wartortle', 'Blastoise'] },
+    { i: [172, 25, 26], s: ['Pichu', 'Pikachu', 'Raichu'] },
+    { i: [152, 153, 154], s: ['Chikorita', 'Bayleef', 'Meganium'] },
+    { i: [155, 156, 157], s: ['Cyndaquil', 'Quilava', 'Typhlosion'] },
+    { i: [158, 159, 160], s: ['Totodile', 'Croconaw', 'Feraligatr'] },
+    { i: [252, 253, 254], s: ['Treecko', 'Grovyle', 'Sceptile'] },
+    { i: [255, 256, 257], s: ['Torchic', 'Combusken', 'Blaziken'] },
+    { i: [258, 259, 260], s: ['Mudkip', 'Marshtomp', 'Swampert'] },
+    { i: [147, 148, 149], s: ['Dratini', 'Dragonair', 'Dragonite'] },
+    { i: [246, 247, 248], s: ['Larvitar', 'Pupitar', 'Tyranitar'] },
+    { i: [443, 444, 445], s: ['Gible', 'Gabite', 'Garchomp'] },
+    { i: [63, 64, 65], s: ['Abra', 'Kadabra', 'Alakazam'] },
+    { i: [66, 67, 68], s: ['Machop', 'Machoke', 'Machamp'] },
+    { i: [92, 93, 94], s: ['Gastly', 'Haunter', 'Gengar'] },
+    { i: [447, 448], s: ['Riolu', 'Lucario'] },
+    { i: [129, 130], s: ['Magikarp', 'Gyarados'] }
+  ];
+  var S, unlocked = false, lastAct = 0, calMode = 'week', dexOpen = false;
+  var view = new Date(); view.setDate(1);
+  var sel = key(new Date());
+
+  function key(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function pd(k) { var p = k.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function addDays(k, n) { var d = pd(k); d.setDate(d.getDate() + n); return key(d); }
+  function $(id) { return document.getElementById(id); }
+  function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function hp(s) { var x = 5381, i; for (i = 0; i < s.length; i++) { x = ((x << 5) + x + s.charCodeAt(i)) | 0; } return 'p' + x; }
+  function num(v) { var n = parseInt(v, 10); return (isNaN(n) || n < 0) ? 0 : n; }
+  function find(arr, id) { for (var i = 0; i < arr.length; i++) { if (arr[i].id === id) { return i; } } return -1; }
+  function up(el, attr) { while (el && el !== document) { if (el.getAttribute && el.getAttribute(attr) !== null) { return el; } el = el.parentNode; } return null; }
+  function t12(t) { if (!t) { return ''; } var p = t.split(':'), h = +p[0]; return ((h % 12) || 12) + ':' + p[1] + (h < 12 ? 'a' : 'p'); }
+  function inArr(a, v) { for (var i = 0; i < a.length; i++) { if (a[i] === v) { return true; } } return false; }
+
+  function defaults() {
+    var all = [0, 1, 2, 3, 4, 5, 6];
+    return { xp: 0, nid: 100, xpl: 100, e1: 200, e2: 500, pin: hp('1234'), partner: 3, mons: { 3: 0 },
+      quests: [{ id: 1, t: 'Brush teeth', tag: 'Health', h: {}, x: 10, days: all.slice() }, { id: 2, t: 'Read 15 minutes', tag: 'School', h: {}, x: 10, days: all.slice() }, { id: 3, t: 'Tidy my room', tag: 'Home', h: {}, x: 10, days: all.slice() }],
+      events: [] };
+  }
+  function fix(o) {
+    var d = defaults(), k, i, old = (o.mons === undefined);
+    for (k in d) { if (o[k] === undefined) { o[k] = d[k]; } }
+    if (old) { o.mons = {}; o.partner = 3; o.mons[3] = o.xp || 0; }
+    for (i = 0; i < o.quests.length; i++) {
+      if (o.quests[i].x === undefined) { o.quests[i].x = 10; }
+      if (!o.quests[i].h) { o.quests[i].h = {}; if (o.quests[i].d) { o.quests[i].h[o.quests[i].d] = { x: o.quests[i].gx !== undefined ? o.quests[i].gx : o.quests[i].x, p: o.quests[i].gp !== undefined ? o.quests[i].gp : o.partner }; } }
+      if (!o.quests[i].days) { o.quests[i].days = [0, 1, 2, 3, 4, 5, 6]; }
+    }
+    return o;
+  }
+  function load() {
+    try { var r = localStorage.getItem(KEY); if (r) { S = fix(JSON.parse(r)); return; } } catch (e) {}
+    S = defaults();
+  }
+  function save() {
+    var d = new Date(), m = ('0' + d.getMinutes()).slice(-2);
+    try { localStorage.setItem(KEY, JSON.stringify(S)); $('saveStatus').textContent = 'Saved ' + (d.getHours() % 12 || 12) + ':' + m; }
+    catch (e) { $('saveStatus').textContent = 'NOT SAVED!'; }
+  }
+  function toast(m) { var t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(function () { t.style.display = 'none'; }, 1800); }
+  function fx() { var e = $('bAv'); e.className = 'buddy-avatar pop'; setTimeout(function () { e.className = 'buddy-avatar'; }, 1000); }
+  function level() { return Math.floor(S.xp / S.xpl) + 1; }
+  function showOn(q, k) { if (q.h[k]) { return true; } return inArr(q.days, pd(k).getDay()) && (!q.cr || k >= q.cr); }
+  function dayStat(k) { var d = 0, t = 0, i; for (i = 0; i < S.quests.length; i++) { if (showOn(S.quests[i], k)) { t++; if (S.quests[i].h[k]) { d++; } } } return [d, t]; }
+  function renderView() { $('mainView').style.display = dexOpen ? 'none' : 'block'; $('dexView').style.display = dexOpen ? 'block' : 'none'; }
+
+  function tick() {
+    var d = new Date(), h = d.getHours(), m = ('0' + d.getMinutes()).slice(-2);
+    $('clock').textContent = ((h % 12) || 12) + ':' + m + ' ' + (h < 12 ? 'AM' : 'PM');
+    $('cdate').textContent = d.toDateString();
+    if (unlocked && d.getTime() - lastAct > 180000) { unlocked = false; renderAll(); }
+  }
+
+  function renderTop() {
+    var lv = level(), today = key(new Date()), done = 0, tot = 0, i;
+    for (i = 0; i < S.quests.length; i++) { if (showOn(S.quests[i], today)) { tot++; if (S.quests[i].h[today]) { done++; } } }
+    $('lv').textContent = lv; $('todayDone').textContent = done + '/' + tot;
+    $('rank').textContent = RANKS[Math.min(RANKS.length - 1, Math.floor((lv - 1) / 2))];
+    var p = S.partner, xp = S.mons[p] || 0, t = th(p), st = stageOf(p, xp), L = LINES[p], fin = (st === t.length);
+    var prev = st ? t[st - 1] : 0, nxt = fin ? prev : t[st];
+    $('bAv').innerHTML = sprite(p, st, 'sp-big');
+    $('bName').textContent = L.s[st];
+    $('bStage').textContent = fin ? 'Fully evolved!' : 'Form ' + (st + 1) + ' of ' + (t.length + 1);
+    $('xpFill').style.width = (fin ? 100 : Math.floor((xp - prev) * 100 / (nxt - prev))) + '%';
+    $('xpTxt').textContent = fin ? 'MAX  (' + xp + ' XP). Open Collection to pick a new partner!' : xp + ' / ' + nxt + ' XP to evolve into ' + L.s[st + 1];
+  }
+  function renderQuests() {
+    var today = key(new Date()), h = '', i, q, dn, sd = pd(sel);
+    $('qTitle').textContent = (sel === today) ? "Today's Quests" : 'Quests: ' + DN[sd.getDay()] + ' ' + MN[sd.getMonth()] + ' ' + sd.getDate();
+    $('qToday').style.display = (sel === today) ? 'none' : 'inline-block';
+    for (i = 0; i < S.quests.length; i++) {
+      q = S.quests[i]; if (!showOn(q, sel)) { continue; }
+      dn = !!q.h[sel];
+      h += '<div class="quest-item' + (dn ? ' done' : '') + '"><div class="quest-check" data-q="' + q.id + '">' + (dn ? '\u2713' : '') + '</div><div class="quest-main" data-q="' + q.id + '"><span class="quest-tag">' + esc(q.tag) + '</span><span class="quest-title">' + esc(q.t) + '</span><div class="quest-reward">+' + q.x + ' XP</div></div></div>';
+    }
+    if (sel > today) { h = '<div class="empty">Future day: you can check these when the day comes.</div>' + h; }
+    $('qList').innerHTML = h || '<div class="empty">No quests on this day.</div>';
+  }
+  function th(i) { return LINES[i].s.length === 3 ? [S.e1, S.e2] : [S.e2]; }
+  function stageOf(i, xp) { var t = th(i), k = 0; while (k < t.length && xp >= t[k]) { k++; } return k; }
+  function sprite(i, st, cls) { var id = LINES[i].i[st]; return '<img class="' + cls + '" src="' + SRC[0] + id + '.png" data-id="' + id + '" data-s="0" alt="" onerror="window.pkErr(this)" onload="window.pkOk(this)">'; }
+  function renderDex() {
+    var h = '', i, m, st, started, fin, done = 0, dots, j, n;
+    for (i = 0; i < LINES.length; i++) {
+      m = S.mons[i]; started = (m !== undefined); n = th(i).length; st = started ? stageOf(i, m) : 0; fin = started && st === n;
+      if (fin) { done++; }
+      dots = ''; for (j = 0; j <= n; j++) { dots += (j <= st ? '\u25CF' : '\u25CB'); }
+      h += '<div class="dex-tile' + (i === S.partner ? ' partner' : '') + (fin ? ' done' : '') + (started ? '' : ' locked') + '" data-m="' + i + '">' + sprite(i, st, '') + '<div class="dex-name">' + (started ? LINES[i].s[st] : '???') + '</div><div class="dex-dots">' + (started ? dots + (fin ? ' \u2713' : '') : '&nbsp;') + '</div></div>';
+    }
+    $('dex').innerHTML = h;
+    $('evCount').textContent = done + '/' + LINES.length;
+    var cp = S.partner, cs = stageOf(cp, S.mons[cp] || 0);
+    $('dexHint').textContent = (cs < th(cp).length) ? 'Fully evolve ' + LINES[cp].s[cs] + ' to unlock a new Pok\u00E9mon! You can still switch to Pok\u00E9mon you already started.' : 'Great job! Pick a new Pok\u00E9mon to start your next adventure.';
+  }
+  function evsOn(k) {
+    var a = [], j;
+    for (j = 0; j < S.events.length; j++) { if (S.events[j].d === k) { a.push(S.events[j]); } }
+    a.sort(function (x, y) { var p = x.tm || '', q = y.tm || ''; return p < q ? -1 : (p > q ? 1 : 0); });
+    return a;
+  }
+  function renderCal() {
+    var tk = key(new Date()), h = '', i, j, k, d, cls, evs, ev, c, r, n, first, days, y, m, start;
+    if (calMode === 'week') {
+      start = pd(sel); start.setDate(start.getDate() - start.getDay());
+      var s0 = key(start), s6 = addDays(s0, 6), a = pd(s0), b = pd(s6);
+      $('mLabel').textContent = MN[a.getMonth()] + ' ' + a.getDate() + ' - ' + MN[b.getMonth()] + ' ' + b.getDate() + ', ' + b.getFullYear();
+      $('viewBtn').textContent = 'Month view';
+      h = '<table class="week-table"><thead><tr>';
+      for (i = 0; i < 7; i++) { k = addDays(s0, i); var st0 = dayStat(k); h += '<th data-d="' + k + '">' + DN[i] + ' ' + pd(k).getDate() + ((k <= tk && st0[1]) ? '<span class="wk-prog">' + st0[0] + '/' + st0[1] + '</span>' : '') + '</th>'; }
+      h += '</tr></thead><tbody><tr>';
+      for (i = 0; i < 7; i++) {
+        k = addDays(s0, i); cls = (k === tk ? 'today-cell ' : '') + (k === sel ? 'selected-cell' : '');
+        h += '<td class="' + cls + '" data-d="' + k + '">'; evs = evsOn(k);
+        for (j = 0; j < evs.length; j++) { h += '<div class="wk-ev cat-' + evs[j].c + '">' + (evs[j].tm ? '<span class="wk-time">' + t12(evs[j].tm) + '</span>' : '') + esc(evs[j].t) + '</div>'; }
+        h += '</td>';
+      }
+      h += '</tr></tbody></table>';
+    } else {
+      y = view.getFullYear(); m = view.getMonth(); first = new Date(y, m, 1).getDay(); days = new Date(y, m + 1, 0).getDate(); c = 0;
+      $('mLabel').textContent = MN[m] + ' ' + y;
+      $('viewBtn').textContent = 'Week view';
+      h = '<table class="month-table"><thead><tr>';
+      for (i = 0; i < 7; i++) { h += '<th>' + DN[i] + '</th>'; }
+      h += '</tr></thead><tbody>';
+      for (r = 0; r < 6; r++) {
+        h += '<tr>';
+        for (i = 0; i < 7; i++) {
+          d = new Date(y, m, 1 - first + c); c++; k = key(d);
+          cls = (d.getMonth() !== m ? 'other-month ' : '') + (k === tk ? 'today-cell ' : '') + (k === sel ? 'selected-cell' : '');
+          h += '<td class="' + cls + '" data-d="' + k + '"><div class="day-num">' + d.getDate() + '</div>'; n = 0; evs = evsOn(k);
+          for (j = 0; j < evs.length; j++) { if (n++ < 2) { h += '<span class="day-dot">' + esc(evs[j].t) + '</span>'; } }
+          h += '</td>';
+        }
+        h += '</tr>';
+        if (c >= first + days) { break; }
+      }
+      h += '</tbody></table>';
+    }
+    $('calBox').innerHTML = h;
+    $('selLabel').textContent = 'Events on ' + DN[pd(sel).getDay()] + ' ' + sel;
+    h = ''; evs = evsOn(sel);
+    for (j = 0; j < evs.length; j++) { ev = evs[j]; h += '<div class="event-row cat-' + ev.c + '"><span class="event-del" data-ed="' + ev.id + '">\u00D7</span><span class="event-title">' + (ev.tm ? t12(ev.tm) + '  ' : '') + esc(ev.t) + '</span></div>'; }
+    $('evList').innerHTML = h || '<div class="empty">Nothing planned.</div>';
+    renderQuests();
+  }
+  function tagOpts(s) {
+    var h = '', i, t = TAGS.slice();
+    if (!inArr(t, s)) { t.push(s); }
+    for (i = 0; i < t.length; i++) { h += '<option' + (t[i] === s ? ' selected' : '') + '>' + esc(t[i]) + '</option>'; }
+    return h;
+  }
+  function renderParent() {
+    $('parent').style.display = unlocked ? 'block' : 'none';
+    $('qForm').style.display = unlocked ? 'block' : 'none';
+    $('lockBtn').textContent = unlocked ? 'Lock' : 'Parent';
+    if (!unlocked) { return; }
+    var h = '<div class="p-h">Daily quests (add as many as you like)</div><div class="p-row"><input class="p-txt" type="text" id="pqIn" placeholder="New quest..."> <select id="pqTag"><option>Home</option><option>School</option><option>Health</option><option>Fun</option></select> XP <input class="p-num" type="text" pattern="[0-9]*" id="pqX" value="10"> <button class="btn btn-green btn-sm" data-a="qadd">+ Add quest</button></div>', i, q, d, dd = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+    for (i = 0; i < S.quests.length; i++) {
+      q = S.quests[i];
+      h += '<div class="p-q"><div class="p-row"><input class="p-txt" type="text" data-f="qt" data-id="' + q.id + '" value="' + esc(q.t) + '"> <select data-f="qg" data-id="' + q.id + '">' + tagOpts(q.tag) + '</select> XP <input class="p-num" type="text" pattern="[0-9]*" data-f="qx" data-id="' + q.id + '" value="' + q.x + '"> <button class="btn btn-red btn-sm" data-a="qdel" data-id="' + q.id + '">Del</button></div><div class="p-row">Days: ';
+      for (d = 0; d < 7; d++) { h += '<button class="btn btn-sm ' + (inArr(q.days, d) ? 'btn-blue' : 'btn-light') + '" data-a="day" data-id="' + q.id + '" data-v="' + d + '">' + dd[d] + '</button> '; }
+      h += '</div></div>';
+    }
+    h += '<div class="p-h">Evolution</div><div class="p-row">XP to 1st evolution: <input class="p-num" type="text" pattern="[0-9]*" data-f="e1" value="' + S.e1 + '"> &nbsp; XP to final evolution: <input class="p-num" type="text" pattern="[0-9]*" data-f="e2" value="' + S.e2 + '"> &nbsp; XP per trainer level: <input class="p-num" type="text" pattern="[0-9]*" data-f="xpl" value="' + S.xpl + '"></div>';
+    h += '<div class="p-row">Partner XP: <button class="btn btn-blue btn-sm" data-a="adj" data-v="10">+10</button> <button class="btn btn-slate btn-sm" data-a="adj" data-v="-10">-10</button></div>';
+    h += '<div class="p-h">Image check</div><div class="p-row">Loaded: server 1 = ' + pk.ok[0] + ', server 2 = ' + pk.ok[1] + ', server 3 (GitHub raw) = ' + pk.ok[2] + ', failed = ' + pk.bad + ' (close and reopen Parent to refresh)</div>';
+    h += '<div class="p-h">PIN</div><div class="p-row"><input class="p-num" type="password" pattern="[0-9]*" id="newPin" placeholder="new PIN"> <button class="btn btn-blue btn-sm" data-a="pin">Change PIN</button></div>';
+    h += '<div class="p-h">Backup</div><div class="p-row"><textarea id="bk" rows="3" style="width:100%"></textarea></div><div class="p-row"><button class="btn btn-blue btn-sm" data-a="exp">Export (then copy text)</button> <button class="btn btn-green btn-sm" data-a="imp">Import (paste text first)</button> <button class="btn btn-red btn-sm" data-a="reset">Reset all</button></div>';
+    $('pBody').innerHTML = h;
+  }
+  function renderAll() { renderTop(); renderDex(); renderCal(); renderParent(); renderView(); }
+  function commit() { save(); renderAll(); }
+  function lockToggle() {
+    if (unlocked) { unlocked = false; renderAll(); return; }
+    $('pinIn').value = ''; $('pinMsg').textContent = ''; $('modal').style.display = 'block';
+    setTimeout(function () { $('pinIn').focus(); }, 80);
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target, el, i, id, today = key(new Date()), a;
+    lastAct = new Date().getTime();
+    if ((el = up(t, 'data-a'))) {
+      a = el.getAttribute('data-a'); id = +el.getAttribute('data-id');
+      if (!unlocked) { return; }
+      if (a === 'adj') { var dv0 = +el.getAttribute('data-v'); S.xp = Math.max(0, S.xp + dv0); S.mons[S.partner] = Math.max(0, (S.mons[S.partner] || 0) + dv0); commit(); }
+      else if (a === 'qadd') { addQuest($('pqIn').value, $('pqTag').value, $('pqX').value); }
+      else if (a === 'day') { i = find(S.quests, id); if (i > -1) { var dv = +el.getAttribute('data-v'), dl = S.quests[i].days, p = -1, z; for (z = 0; z < dl.length; z++) { if (dl[z] === dv) { p = z; } } if (p > -1) { dl.splice(p, 1); } else { dl.push(dv); dl.sort(); } commit(); } }
+      else if (a === 'qdel') { i = find(S.quests, id); if (i > -1 && confirm('Delete this quest?')) { S.quests.splice(i, 1); commit(); } }
+      else if (a === 'pin') { var np = $('newPin').value; if (np.length < 4) { toast('PIN: 4+ digits'); } else { S.pin = hp(np); commit(); toast('PIN changed'); } }
+      else if (a === 'exp') { $('bk').value = JSON.stringify(S); $('bk').select(); }
+      else if (a === 'imp') { try { var o = JSON.parse($('bk').value); if (confirm('Replace all data with this backup?')) { S = fix(o); commit(); toast('Imported'); } } catch (er) { toast('Invalid backup text'); } }
+      else if (a === 'reset') { if (confirm('Reset EVERYTHING (keeps PIN)?')) { var pp = S.pin; S = defaults(); S.pin = pp; commit(); } }
+      return;
+    }
+    if ((el = up(t, 'data-q'))) {
+      i = find(S.quests, +el.getAttribute('data-q')); if (i < 0) { return; }
+      var q = S.quests[i], p, ox, os, ns, nm, rec = q.h[sel];
+      if (sel > today) { toast("Can't check future days yet"); return; }
+      if (rec) {
+        p = rec.p; ox = rec.x; S.xp = Math.max(0, S.xp - ox); S.mons[p] = Math.max(0, (S.mons[p] || 0) - ox); delete q.h[sel];
+        commit();
+      } else {
+        var bl = level(); p = S.partner; os = stageOf(p, S.mons[p] || 0);
+        q.h[sel] = { x: q.x, p: p }; S.xp += q.x; S.mons[p] = (S.mons[p] || 0) + q.x; ns = stageOf(p, S.mons[p]);
+        commit(); toast('+' + q.x + ' XP!');
+        if (ns > os) { nm = LINES[p].s[os] + ' evolved into ' + LINES[p].s[ns] + '!'; if (ns === th(p).length) { nm += ' Fully evolved!'; } fx(); setTimeout(function () { toast(nm); }, 1900); }
+        else if (level() > bl) { setTimeout(function () { toast('Trainer level ' + level() + '!'); }, 1900); }
+      }
+      return;
+    }
+    if ((el = up(t, 'data-m'))) {
+      i = +el.getAttribute('data-m');
+      if (i === S.partner) { toast('Already your partner'); return; }
+      var cp = S.partner, cs = stageOf(cp, S.mons[cp] || 0), fresh = (S.mons[i] === undefined), stn = fresh ? 0 : stageOf(i, S.mons[i]);
+      if (fresh && !unlocked && cs < th(cp).length) { toast('Fully evolve ' + LINES[cp].s[cs] + ' first to unlock a new Pok\u00E9mon!'); return; }
+      if (confirm(fresh ? 'Choose this new Pok\u00E9mon as your partner?' : 'Make ' + LINES[i].s[stn] + ' your partner?')) { if (fresh) { S.mons[i] = 0; } S.partner = i; dexOpen = false; commit(); window.scrollTo(0, 0); toast(LINES[i].s[stn] + ' is your partner!'); }
+      return;
+    }
+    if ((el = up(t, 'data-d'))) { sel = el.getAttribute('data-d'); renderCal(); return; }
+    if ((el = up(t, 'data-ed'))) { i = find(S.events, +el.getAttribute('data-ed')); if (i > -1) { S.events.splice(i, 1); commit(); } return; }
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target, f = t.getAttribute && t.getAttribute('data-f'), id, i;
+    if (!f || !unlocked) { return; }
+    id = +t.getAttribute('data-id');
+    if (f === 'qt') { i = find(S.quests, id); if (i > -1 && t.value) { S.quests[i].t = t.value; } }
+    else if (f === 'qg') { i = find(S.quests, id); if (i > -1) { S.quests[i].tag = t.value; } }
+    else if (f === 'qx') { i = find(S.quests, id); if (i > -1) { S.quests[i].x = num(t.value); } }
+    else if (f === 'e1') { S.e1 = Math.max(10, num(t.value)); if (S.e2 <= S.e1) { S.e2 = S.e1 + 10; } }
+    else if (f === 'e2') { S.e2 = Math.max(S.e1 + 10, num(t.value)); }
+    else if (f === 'xpl') { S.xpl = Math.max(10, num(t.value)); }
+    save(); renderTop(); renderQuests(); renderDex(); renderParent();
+  });
+  function addQuest(v, tag, x) {
+    v = v.replace(/^\s+|\s+$/g, ''); if (!v || !unlocked) { return false; }
+    var today = key(new Date());
+    S.quests.push({ id: S.nid++, t: v, tag: tag, h: {}, cr: (sel < today ? sel : today), x: num(x), days: [0, 1, 2, 3, 4, 5, 6] });
+    commit(); toast('Quest added! (' + S.quests.length + ' total)'); return true;
+  }
+  $('qAdd').onclick = function () { if (addQuest($('qIn').value, $('qTag').value, $('qX').value)) { $('qIn').value = ''; } };
+  $('eAdd').onclick = function () {
+    var v = $('eIn').value.replace(/^\s+|\s+$/g, ''); if (!v) { return; }
+    S.events.push({ id: S.nid++, t: v, c: $('eCat').value, d: sel, tm: $('eTm').value || '' }); $('eIn').value = ''; $('eTm').value = ''; commit();
+  };
+  $('prev').onclick = function () { if (calMode === 'week') { sel = addDays(sel, -7); } else { view.setMonth(view.getMonth() - 1); sel = key(view); } renderCal(); };
+  $('next').onclick = function () { if (calMode === 'week') { sel = addDays(sel, 7); } else { view.setMonth(view.getMonth() + 1); sel = key(view); } renderCal(); };
+  $('todayBtn').onclick = function () { sel = key(new Date()); view = new Date(); view.setDate(1); renderCal(); };
+  $('viewBtn').onclick = function () {
+    if (calMode === 'week') { calMode = 'month'; view = pd(sel); view.setDate(1); } else { calMode = 'week'; }
+    renderCal();
+  };
+  $('dexBtn').onclick = function () { dexOpen = true; renderView(); window.scrollTo(0, 0); };
+  $('dexBack').onclick = function () { dexOpen = false; renderView(); window.scrollTo(0, 0); };
+  $('qToday').onclick = function () { sel = key(new Date()); view = new Date(); view.setDate(1); renderCal(); };
+  $('lockBtn').onclick = lockToggle;
+  $('pClose').onclick = lockToggle;
+  $('pinCancel').onclick = function () { $('modal').style.display = 'none'; };
+  $('pinOk').onclick = function () {
+    if (hp($('pinIn').value) === S.pin) { unlocked = true; lastAct = new Date().getTime(); $('modal').style.display = 'none'; renderAll(); }
+    else { $('pinMsg').textContent = 'Wrong PIN'; $('pinIn').value = ''; }
+  };
+
+  if (window.navigator.standalone) { document.body.className = 'standalone'; }
+  load(); tick(); setInterval(tick, 20000); renderAll(); save();
+})();
+</script>
+</body>
+</html>

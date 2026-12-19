@@ -551,7 +551,7 @@
     <div style="margin-top:8px"><input type="time" id="eTm"> <input type="text" id="eIn" placeholder="New event..." style="width:38%"><select id="eCat"><option value="school">School</option><option value="fun">Fun</option><option value="family">Family</option></select><button class="btn btn-green" id="eAdd">Add</button></div>
   </div></div></div>
   </div>
-  <div id="dexView" style="display:none"><div class="cal-wrap" style="padding-top:12px"><div class="card"><div class="card-header clearfix"><h3 class="card-title">Collection</h3><div class="card-actions"><button class="btn btn-blue btn-sm" id="dexBack">Back</button></div></div><div class="card-body"><div class="buddy-stage" style="margin-bottom:8px">Tap a Pokémon to make it your partner.</div><div id="dex"></div></div></div></div></div>
+  <div id="dexView" style="display:none"><div class="cal-wrap" style="padding-top:12px"><div class="card"><div class="card-header clearfix"><h3 class="card-title">Collection</h3><div class="card-actions"><button class="btn btn-blue btn-sm" id="dexBack">Back</button></div></div><div class="card-body"><div class="buddy-stage" style="margin-bottom:8px" id="dexHint"></div><div id="dex"></div></div></div></div></div>
 </div>
 <div id="modal" class="modal"><div class="modal-box"><div style="font-weight:800;margin-bottom:8px">Parent PIN</div><input type="password" pattern="[0-9]*" id="pinIn" style="width:100%"><div id="pinMsg" style="color:#ef4444;font-size:12px;height:16px;margin-bottom:6px"></div><button class="btn btn-blue" id="pinOk">OK</button> <button class="btn btn-light" id="pinCancel">Cancel</button></div></div>
 <div class="toast" id="toast"></div>
@@ -657,7 +657,7 @@
     $('bName').textContent = L.s[st];
     $('bStage').textContent = fin ? 'Fully evolved!' : 'Form ' + (st + 1) + ' of ' + (t.length + 1);
     $('xpFill').style.width = (fin ? 100 : Math.floor((xp - prev) * 100 / (nxt - prev))) + '%';
-    $('xpTxt').textContent = fin ? 'MAX  (' + xp + ' XP). Pick a new partner below!' : xp + ' / ' + nxt + ' XP to evolve into ' + L.s[st + 1];
+    $('xpTxt').textContent = fin ? 'MAX  (' + xp + ' XP). Open Collection to pick a new partner!' : xp + ' / ' + nxt + ' XP to evolve into ' + L.s[st + 1];
   }
   function renderQuests() {
     var today = key(new Date()), h = '', i, q, dn, sd = pd(sel);
@@ -684,6 +684,8 @@
     }
     $('dex').innerHTML = h;
     $('evCount').textContent = done + '/' + LINES.length;
+    var cp = S.partner, cs = stageOf(cp, S.mons[cp] || 0);
+    $('dexHint').textContent = (cs < th(cp).length) ? 'Fully evolve ' + LINES[cp].s[cs] + ' to unlock a new Pok\u00E9mon! You can still switch to Pok\u00E9mon you already started.' : 'Great job! Pick a new Pok\u00E9mon to start your next adventure.';
   }
   function evsOn(k) {
     var a = [], j;
@@ -747,7 +749,7 @@
     $('qForm').style.display = unlocked ? 'block' : 'none';
     $('lockBtn').textContent = unlocked ? 'Lock' : 'Parent';
     if (!unlocked) { return; }
-    var h = '<div class="p-h">Daily quests (edit, choose days, delete)</div>', i, q, d, dd = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+    var h = '<div class="p-h">Daily quests (add as many as you like)</div><div class="p-row"><input class="p-txt" type="text" id="pqIn" placeholder="New quest..."> <select id="pqTag"><option>Home</option><option>School</option><option>Health</option><option>Fun</option></select> XP <input class="p-num" type="text" pattern="[0-9]*" id="pqX" value="10"> <button class="btn btn-green btn-sm" data-a="qadd">+ Add quest</button></div>', i, q, d, dd = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
     for (i = 0; i < S.quests.length; i++) {
       q = S.quests[i];
       h += '<div class="p-q"><div class="p-row"><input class="p-txt" type="text" data-f="qt" data-id="' + q.id + '" value="' + esc(q.t) + '"> <select data-f="qg" data-id="' + q.id + '">' + tagOpts(q.tag) + '</select> XP <input class="p-num" type="text" pattern="[0-9]*" data-f="qx" data-id="' + q.id + '" value="' + q.x + '"> <button class="btn btn-red btn-sm" data-a="qdel" data-id="' + q.id + '">Del</button></div><div class="p-row">Days: ';
@@ -775,6 +777,7 @@
       a = el.getAttribute('data-a'); id = +el.getAttribute('data-id');
       if (!unlocked) { return; }
       if (a === 'adj') { var dv0 = +el.getAttribute('data-v'); S.xp = Math.max(0, S.xp + dv0); S.mons[S.partner] = Math.max(0, (S.mons[S.partner] || 0) + dv0); commit(); }
+      else if (a === 'qadd') { addQuest($('pqIn').value, $('pqTag').value, $('pqX').value); }
       else if (a === 'day') { i = find(S.quests, id); if (i > -1) { var dv = +el.getAttribute('data-v'), dl = S.quests[i].days, p = -1, z; for (z = 0; z < dl.length; z++) { if (dl[z] === dv) { p = z; } } if (p > -1) { dl.splice(p, 1); } else { dl.push(dv); dl.sort(); } commit(); } }
       else if (a === 'qdel') { i = find(S.quests, id); if (i > -1 && confirm('Delete this quest?')) { S.quests.splice(i, 1); commit(); } }
       else if (a === 'pin') { var np = $('newPin').value; if (np.length < 4) { toast('PIN: 4+ digits'); } else { S.pin = hp(np); commit(); toast('PIN changed'); } }
@@ -802,8 +805,9 @@
     if ((el = up(t, 'data-m'))) {
       i = +el.getAttribute('data-m');
       if (i === S.partner) { toast('Already your partner'); return; }
-      var stn = S.mons[i] === undefined ? 0 : stageOf(i, S.mons[i]);
-      if (confirm('Make ' + LINES[i].s[stn] + ' your partner?')) { if (S.mons[i] === undefined) { S.mons[i] = 0; } S.partner = i; dexOpen = false; commit(); window.scrollTo(0, 0); toast(LINES[i].s[stn] + ' is your partner!'); }
+      var cp = S.partner, cs = stageOf(cp, S.mons[cp] || 0), fresh = (S.mons[i] === undefined), stn = fresh ? 0 : stageOf(i, S.mons[i]);
+      if (fresh && !unlocked && cs < th(cp).length) { toast('Fully evolve ' + LINES[cp].s[cs] + ' first to unlock a new Pok\u00E9mon!'); return; }
+      if (confirm(fresh ? 'Choose this new Pok\u00E9mon as your partner?' : 'Make ' + LINES[i].s[stn] + ' your partner?')) { if (fresh) { S.mons[i] = 0; } S.partner = i; dexOpen = false; commit(); window.scrollTo(0, 0); toast(LINES[i].s[stn] + ' is your partner!'); }
       return;
     }
     if ((el = up(t, 'data-d'))) { sel = el.getAttribute('data-d'); renderCal(); return; }
@@ -821,11 +825,13 @@
     else if (f === 'xpl') { S.xpl = Math.max(10, num(t.value)); }
     save(); renderTop(); renderQuests(); renderDex(); renderParent();
   });
-  $('qAdd').onclick = function () {
-    var v = $('qIn').value.replace(/^\s+|\s+$/g, ''); if (!v || !unlocked) { return; }
-    S.quests.push({ id: S.nid++, t: v, tag: $('qTag').value, h: {}, cr: key(new Date()), x: num($('qX').value), days: [0, 1, 2, 3, 4, 5, 6] });
-    $('qIn').value = ''; commit(); toast('Quest added (set days in Parent Settings)');
-  };
+  function addQuest(v, tag, x) {
+    v = v.replace(/^\s+|\s+$/g, ''); if (!v || !unlocked) { return false; }
+    var today = key(new Date());
+    S.quests.push({ id: S.nid++, t: v, tag: tag, h: {}, cr: (sel < today ? sel : today), x: num(x), days: [0, 1, 2, 3, 4, 5, 6] });
+    commit(); toast('Quest added! (' + S.quests.length + ' total)'); return true;
+  }
+  $('qAdd').onclick = function () { if (addQuest($('qIn').value, $('qTag').value, $('qX').value)) { $('qIn').value = ''; } };
   $('eAdd').onclick = function () {
     var v = $('eIn').value.replace(/^\s+|\s+$/g, ''); if (!v) { return; }
     S.events.push({ id: S.nid++, t: v, c: $('eCat').value, d: sel, tm: $('eTm').value || '' }); $('eIn').value = ''; $('eTm').value = ''; commit();
