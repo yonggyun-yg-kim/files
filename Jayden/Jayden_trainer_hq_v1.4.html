@@ -527,7 +527,7 @@
     <div class="sub-right"><button class="btn btn-blue btn-sm" id="dexBtn">Collection</button> <button class="btn btn-yellow btn-sm" id="lockBtn">Parent</button></div>
   </div>
   <div id="mainView">
-  <div id="parent" style="display:none;padding:12px 12px 0"><div class="card" style="border-color:#cc0000"><div class="card-header clearfix"><h3 class="card-title">Parent Settings</h3><div class="card-actions"><button class="btn btn-slate btn-sm" id="pClose">Lock</button></div></div><div class="card-body" id="pBody"></div></div></div>
+  <div id="parent" style="display:none;padding:12px 12px 0"><div class="card" style="border-color:#cc0000"><div class="card-header clearfix"><h3 class="card-title">Parent Settings <span style="font-size:10px;color:#94a3b8">v1.3</span></h3><div class="card-actions"><button class="btn btn-slate btn-sm" id="pClose">Lock</button></div></div><div class="card-body" id="pBody"></div></div></div>
   <div class="main-table">
     <div class="col-left">
       <div class="card"><div class="card-header clearfix"><h3 class="card-title">My Partner</h3></div><div class="card-body">
@@ -570,6 +570,15 @@
   var DN = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   var MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   var BASE = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/';
+  var SRC = ['https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/', 'https://fastly.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/pokemon/', BASE];
+  var BALL = 'data:image/svg+xml;charset=utf8,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 96 96%27%3E%3Ccircle cx=%2748%27 cy=%2748%27 r=%2738%27 fill=%27%23fff%27 stroke=%27%231e293b%27 stroke-width=%276%27/%3E%3Cpath d=%27M10 48a38 38 0 0 1 76 0z%27 fill=%27%23cc0000%27 stroke=%27%231e293b%27 stroke-width=%276%27/%3E%3Ccircle cx=%2748%27 cy=%2748%27 r=%2711%27 fill=%27%23fff%27 stroke=%27%231e293b%27 stroke-width=%276%27/%3E%3C/svg%3E';
+  var pk = { ok: [0, 0, 0], bad: 0 };
+  window.pkErr = function (img) {
+    var s = +img.getAttribute('data-s') + 1;
+    if (s < SRC.length) { img.setAttribute('data-s', s); img.src = SRC[s] + img.getAttribute('data-id') + '.png'; }
+    else { pk.bad++; img.onerror = null; img.onload = null; img.setAttribute('data-s', 'x'); img.src = BALL; }
+  };
+  window.pkOk = function (img) { var s = img.getAttribute('data-s'); if (s !== 'x') { pk.ok[+s]++; } };
   var LINES = [
     { i: [1, 2, 3], s: ['Bulbasaur', 'Ivysaur', 'Venusaur'] },
     { i: [4, 5, 6], s: ['Charmander', 'Charmeleon', 'Charizard'] },
@@ -635,7 +644,8 @@
   function toast(m) { var t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(function () { t.style.display = 'none'; }, 1800); }
   function fx() { var e = $('bAv'); e.className = 'buddy-avatar pop'; setTimeout(function () { e.className = 'buddy-avatar'; }, 1000); }
   function level() { return Math.floor(S.xp / S.xpl) + 1; }
-  function showOn(q, k) { if (q.h[k]) { return true; } return inArr(q.days, pd(k).getDay()) && (!q.cr || k >= q.cr); }
+  function daysAt(q, k) { var r = q.days, i; if (q.dh) { for (i = 0; i < q.dh.length; i++) { if (q.dh[i].from <= k) { r = q.dh[i].days; } } } return r; }
+  function showOn(q, k) { if (q.h[k]) { return true; } return inArr(daysAt(q, k), pd(k).getDay()) && (!q.cr || k >= q.cr); }
   function dayStat(k) { var d = 0, t = 0, i; for (i = 0; i < S.quests.length; i++) { if (showOn(S.quests[i], k)) { t++; if (S.quests[i].h[k]) { d++; } } } return [d, t]; }
   function renderView() { $('mainView').style.display = dexOpen ? 'none' : 'block'; $('dexView').style.display = dexOpen ? 'block' : 'none'; }
 
@@ -666,14 +676,14 @@
     for (i = 0; i < S.quests.length; i++) {
       q = S.quests[i]; if (!showOn(q, sel)) { continue; }
       dn = !!q.h[sel];
-      h += '<div class="quest-item' + (dn ? ' done' : '') + '"><div class="quest-check" data-q="' + q.id + '">' + (dn ? '\u2713' : '') + '</div><div class="quest-main" data-q="' + q.id + '"><span class="quest-tag">' + esc(q.tag) + '</span><span class="quest-title">' + esc(q.t) + '</span><div class="quest-reward">+' + q.x + ' XP</div></div></div>';
+      h += '<div class="quest-item' + (dn ? ' done' : '') + '"><div class="quest-check" data-q="' + q.id + '">' + (dn ? '\u2713' : '') + '</div><div class="quest-main" data-q="' + q.id + '"><span class="quest-tag">' + esc(q.tag) + '</span><span class="quest-title">' + esc(q.t) + '</span><div class="quest-reward">+' + (dn ? q.h[sel].x : q.x) + ' XP</div></div></div>';
     }
     if (sel > today) { h = '<div class="empty">Future day: you can check these when the day comes.</div>' + h; }
     $('qList').innerHTML = h || '<div class="empty">No quests on this day.</div>';
   }
   function th(i) { return LINES[i].s.length === 3 ? [S.e1, S.e2] : [S.e2]; }
   function stageOf(i, xp) { var t = th(i), k = 0; while (k < t.length && xp >= t[k]) { k++; } return k; }
-  function sprite(i, st, cls) { return '<img class="' + cls + '" src="' + BASE + LINES[i].i[st] + '.png" alt="" onerror="this.style.visibility=\'hidden\'">'; }
+  function sprite(i, st, cls) { var id = LINES[i].i[st]; return '<img class="' + cls + '" src="' + SRC[0] + id + '.png" data-id="' + id + '" data-s="0" alt="" onerror="window.pkErr(this)" onload="window.pkOk(this)">'; }
   function renderDex() {
     var h = '', i, m, st, started, fin, done = 0, dots, j, n;
     for (i = 0; i < LINES.length; i++) {
@@ -752,12 +762,13 @@
     var h = '<div class="p-h">Daily quests (add as many as you like)</div><div class="p-row"><input class="p-txt" type="text" id="pqIn" placeholder="New quest..."> <select id="pqTag"><option>Home</option><option>School</option><option>Health</option><option>Fun</option></select> XP <input class="p-num" type="text" pattern="[0-9]*" id="pqX" value="10"> <button class="btn btn-green btn-sm" data-a="qadd">+ Add quest</button></div>', i, q, d, dd = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
     for (i = 0; i < S.quests.length; i++) {
       q = S.quests[i];
-      h += '<div class="p-q"><div class="p-row"><input class="p-txt" type="text" data-f="qt" data-id="' + q.id + '" value="' + esc(q.t) + '"> <select data-f="qg" data-id="' + q.id + '">' + tagOpts(q.tag) + '</select> XP <input class="p-num" type="text" pattern="[0-9]*" data-f="qx" data-id="' + q.id + '" value="' + q.x + '"> <button class="btn btn-red btn-sm" data-a="qdel" data-id="' + q.id + '">Del</button></div><div class="p-row">Days: ';
+      h += '<div class="p-q"><div class="p-row"><input class="p-txt" type="text" data-f="qt" data-id="' + q.id + '" value="' + esc(q.t) + '"> <select data-f="qg" data-id="' + q.id + '">' + tagOpts(q.tag) + '</select> XP <input class="p-num" type="text" pattern="[0-9]*" data-f="qx" data-id="' + q.id + '" value="' + q.x + '"> <button class="btn btn-red btn-sm" data-a="qdel" data-id="' + q.id + '">Del</button></div><div class="p-row">Days (changes apply from today on): ';
       for (d = 0; d < 7; d++) { h += '<button class="btn btn-sm ' + (inArr(q.days, d) ? 'btn-blue' : 'btn-light') + '" data-a="day" data-id="' + q.id + '" data-v="' + d + '">' + dd[d] + '</button> '; }
       h += '</div></div>';
     }
     h += '<div class="p-h">Evolution</div><div class="p-row">XP to 1st evolution: <input class="p-num" type="text" pattern="[0-9]*" data-f="e1" value="' + S.e1 + '"> &nbsp; XP to final evolution: <input class="p-num" type="text" pattern="[0-9]*" data-f="e2" value="' + S.e2 + '"> &nbsp; XP per trainer level: <input class="p-num" type="text" pattern="[0-9]*" data-f="xpl" value="' + S.xpl + '"></div>';
     h += '<div class="p-row">Partner XP: <button class="btn btn-blue btn-sm" data-a="adj" data-v="10">+10</button> <button class="btn btn-slate btn-sm" data-a="adj" data-v="-10">-10</button></div>';
+    h += '<div class="p-h">Image check</div><div class="p-row">Loaded: server 1 = ' + pk.ok[0] + ', server 2 = ' + pk.ok[1] + ', server 3 (GitHub raw) = ' + pk.ok[2] + ', failed = ' + pk.bad + ' (close and reopen Parent to refresh)</div>';
     h += '<div class="p-h">PIN</div><div class="p-row"><input class="p-num" type="password" pattern="[0-9]*" id="newPin" placeholder="new PIN"> <button class="btn btn-blue btn-sm" data-a="pin">Change PIN</button></div>';
     h += '<div class="p-h">Backup</div><div class="p-row"><textarea id="bk" rows="3" style="width:100%"></textarea></div><div class="p-row"><button class="btn btn-blue btn-sm" data-a="exp">Export (then copy text)</button> <button class="btn btn-green btn-sm" data-a="imp">Import (paste text first)</button> <button class="btn btn-red btn-sm" data-a="reset">Reset all</button></div>';
     $('pBody').innerHTML = h;
@@ -778,7 +789,7 @@
       if (!unlocked) { return; }
       if (a === 'adj') { var dv0 = +el.getAttribute('data-v'); S.xp = Math.max(0, S.xp + dv0); S.mons[S.partner] = Math.max(0, (S.mons[S.partner] || 0) + dv0); commit(); }
       else if (a === 'qadd') { addQuest($('pqIn').value, $('pqTag').value, $('pqX').value); }
-      else if (a === 'day') { i = find(S.quests, id); if (i > -1) { var dv = +el.getAttribute('data-v'), dl = S.quests[i].days, p = -1, z; for (z = 0; z < dl.length; z++) { if (dl[z] === dv) { p = z; } } if (p > -1) { dl.splice(p, 1); } else { dl.push(dv); dl.sort(); } commit(); } }
+      else if (a === 'day') { i = find(S.quests, id); if (i > -1) { var dv = +el.getAttribute('data-v'), qq = S.quests[i], nd = qq.days.slice(), p = -1, z, td = key(new Date()); for (z = 0; z < nd.length; z++) { if (nd[z] === dv) { p = z; } } if (p > -1) { nd.splice(p, 1); } else { nd.push(dv); nd.sort(); } if (!qq.dh || !qq.dh.length) { qq.dh = [{ from: '', days: qq.days.slice() }]; } if (qq.dh[qq.dh.length - 1].from === td) { qq.dh[qq.dh.length - 1].days = nd.slice(); } else { qq.dh.push({ from: td, days: nd.slice() }); } qq.days = nd; commit(); } }
       else if (a === 'qdel') { i = find(S.quests, id); if (i > -1 && confirm('Delete this quest?')) { S.quests.splice(i, 1); commit(); } }
       else if (a === 'pin') { var np = $('newPin').value; if (np.length < 4) { toast('PIN: 4+ digits'); } else { S.pin = hp(np); commit(); toast('PIN changed'); } }
       else if (a === 'exp') { $('bk').value = JSON.stringify(S); $('bk').select(); }
@@ -820,8 +831,14 @@
     if (f === 'qt') { i = find(S.quests, id); if (i > -1 && t.value) { S.quests[i].t = t.value; } }
     else if (f === 'qg') { i = find(S.quests, id); if (i > -1) { S.quests[i].tag = t.value; } }
     else if (f === 'qx') { i = find(S.quests, id); if (i > -1) { S.quests[i].x = num(t.value); } }
-    else if (f === 'e1') { S.e1 = Math.max(10, num(t.value)); if (S.e2 <= S.e1) { S.e2 = S.e1 + 10; } }
-    else if (f === 'e2') { S.e2 = Math.max(S.e1 + 10, num(t.value)); }
+    else if (f === 'e1' || f === 'e2') {
+      var o1 = S.e1, o2 = S.e2, n1 = o1, n2 = o2, bf = {}, k2, diff = 0;
+      if (f === 'e1') { n1 = Math.max(10, num(t.value)); if (n2 <= n1) { n2 = n1 + 10; } } else { n2 = Math.max(n1 + 10, num(t.value)); }
+      for (k2 in S.mons) { bf[k2] = stageOf(+k2, S.mons[k2]); }
+      S.e1 = n1; S.e2 = n2;
+      for (k2 in S.mons) { if (stageOf(+k2, S.mons[k2]) !== bf[k2]) { diff++; } }
+      if (diff && !confirm('This changes the evolution form of ' + diff + ' Pok\u00E9mon you already started (no XP is lost). Continue?')) { S.e1 = o1; S.e2 = o2; }
+    }
     else if (f === 'xpl') { S.xpl = Math.max(10, num(t.value)); }
     save(); renderTop(); renderQuests(); renderDex(); renderParent();
   });
